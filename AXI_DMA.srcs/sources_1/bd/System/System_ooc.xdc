@@ -8,5 +8,6 @@
 ################################################################################
 create_clock -name Controller_processing_system7_0_FCLK_CLK0 -period 10 [get_pins Controller/processing_system7_0/FCLK_CLK0]
 create_clock -name Controller_processing_system7_0_FCLK_CLK1 -period 20 [get_pins Controller/processing_system7_0/FCLK_CLK1]
+create_clock -name Controller_processing_system7_0_FCLK_CLK2 -period 5 [get_pins Controller/processing_system7_0/FCLK_CLK2]
 
 ################################################################################

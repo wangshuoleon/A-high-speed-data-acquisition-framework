@@ -1,223 +1,208 @@
 /*****************************************************************************
- *	实验流程：
- *	1.初始化AXI DMA
- *	2.设置Tx和Rx中断
- *	3.提交传输
- *	4.等待传输完成
- *	5.检查传输状态并校验数据
- *	6.打印测试结果
+ *  Capture flow (revised)
+ *
+ *  1. UART: sampling-clock divider, record length, trigger mode / threshold
+ *  2. program the ADC clock, wait for MMCM lock
+ *  3. clear the DMA buffer
+ *  4. arm the S2MM transfer
+ *  5. apply the trigger  -> the FPGA starts writing at the trigger sample
+ *  6. wait for completion with a timeout
+ *  7. disarm (mode 0); the FPGA drains whatever is left in the FIFO
+ *  8. stream the record out over UART
+ *
+ *  What was wrong with the previous ordering
+ *  -----------------------------------------
+ *  a) clk_wiz_cfg() reprogrammes the MMCM, i.e. adc_clk stops and restarts.
+ *     It used to run *after* the FIFO had been reset, so the first samples of
+ *     a record could be clocked by a resettling clock.
+ *  b) The FIFO reset pulse was issued far too early.  Between the reset and
+ *     the DMA arm the write enable could still be high (the old trigger_unit
+ *     only updated its mode register when two consecutive ADC samples were
+ *     equal), so the 1024-sample FIFO silently overflowed and its stale
+ *     content became the head of the next record.
+ *  c) buffer_size is 16 bit wide and was never range checked: a sampling
+ *     depth of 32768 samples = 65536 bytes wraps to 0 on the wire.
+ *  d) XAxiDma_SimpleTransfer()'s return value was ignored and the completion
+ *     wait had no timeout, so a single DMA error hung the whole loop.
+ *
+ *  Frame start
+ *  -----------
+ *  The FIFO is reset exactly ONCE, before the first capture.  It is never
+ *  reset between captures, because that reset is asynchronous to adc_clk and
+ *  therefore made the number of samples swallowed at the head of a record
+ *  depend on the release phase (measured: 6 or 8 samples, i.e. +3 or +4 words,
+ *  for a 4 ns shift of the release edge).
+ *
+ *  Instead the FPGA (fifo_drain.v) drains the FIFO on the falling edge of the
+ *  capture request: rd_en is held high until the FIFO reports empty.  So every
+ *  capture starts on an empty FIFO whose pointers are where they were, and the
+ *  first word of the record is the first sample after the trigger - by
+ *  construction, not by luck.  The PS just has to give the drain time to
+ *  finish before it re-arms.
+ *
+ *  DRAIN_WINDOW_US covers the worst case: a completely full 1024-word FIFO
+ *  drains in ~10 us at 100 MHz, plus 3 synchroniser stages.
  ******************************************************************************/
 
 #include "COMMON.h"
+#include "xil_io.h"
 
-#define TRANS_LENGTH    512	//发送长度，这里最大值为2^16-1=65535
-#define RX_INTR_ID		XPAR_FABRIC_AXI_DMA_0_S2MM_INTROUT_INTR	//RX的中断号
-#define UART_DEVICE_ID      XPAR_XUARTPS_0_DEVICE_ID  // the UART device
-#define GPIO_DEVICE_ID  	XPAR_XGPIOPS_0_DEVICE_ID  // the gpio device
-// #define TX_INTR_ID		XPAR_FABRIC_AXIDMA_0_MM2S_INTROUT_VEC_ID	//TX的中断号
-// #define TX_BUFFER_BASE	0x1200000				//TX缓冲区的基地址
-#define RX_BUFFER_BASE	0x1400000				//RX缓冲区的基地址
+#define RX_INTR_ID        XPAR_FABRIC_AXI_DMA_0_S2MM_INTROUT_INTR
+#define UART_DEVICE_ID    XPAR_XUARTPS_0_DEVICE_ID
+#define GPIO_DEVICE_ID    XPAR_XGPIOPS_0_DEVICE_ID
+
+#define RX_BUFFER_BASE    0x1400000      /* DDR, 4-byte aligned */
+#define MAX_RECORD_BYTES  65532u         /* room for the 16-bit length on the wire */
+
+#define FIFO_RST_US       1000           /* power-up FIFO reset pulse width */
+#define CLK_SETTLE_US     500            /* after MMCM lock                */
+#define DRAIN_WINDOW_US   60             /* time for fifo_drain to empty   */
 
 extern XUartPs_Config *Config;
 extern XGpioPs Gpio;
 
-int main(void) {
-	int Index;					//计数变量
-	// uint16_t Error_Cnt = 0;		//错误计数
-	// uint16_t *TxBufferPtr;		//传输数据的指针
-	uint16_t *RxBufferPtr;		//接收数据的指针
+static void wait_tx_idle(void)
+{
+    /* XUartPs_SendByte() already polls the TX FIFO; nothing else needed here. */
+}
 
-	//将指针TxBufferPtr指向TX_BUFFER_BASE
-	// TxBufferPtr = (uint16_t *)TX_BUFFER_BASE;
-	//将指针RxBufferPtr指向RX_BUFFER_BASE
-	RxBufferPtr = (uint16_t *) RX_BUFFER_BASE;
+/* Disarm and give the FPGA time to drain the capture FIFO to empty. */
+static void disarm_and_drain(void)
+{
+    XGpioPs_Write(&Gpio, 2, 0x00000000);   /* mode 0 = untrigger -> wr_en = 0 */
+    usleep(DRAIN_WINDOW_US);
+}
 
-	Xil_DCacheDisable(); // 完全禁用数据缓存
+static void fifo_reset_pulse(void)
+{
+    XGpioPs_WritePin(&Gpio, BANK1_START_PIN, 1);
+    usleep(FIFO_RST_US);
+    XGpioPs_WritePin(&Gpio, BANK1_START_PIN, 0);
+    usleep(DRAIN_WINDOW_US);
+}
 
-	//initialization uart and gpio
-	uart_initial();
-	Gpio_Init();
+static void uart_wait_byte(u8 *out)
+{
+    while (!XUartPs_IsReceiveData(Config->BaseAddress))
+        ;
+    *out = XUartPs_RecvByte(Config->BaseAddress);
+}
 
-	//初始化通用中断控制器
-	ScuGic_Init();
+int main(void)
+{
+    int      Index;
+    uint16_t *RxBufferPtr;
+    u8       frequency_register, lsb, msb, trigger_type, dumy;
+    u16      trigger_threshold;
+    u32      buffer_size;
 
-	//给TxBufferPtr赋值为0~255
-	/*for(Index = 0; Index < TRANS_LENGTH; Index ++) {
-	 TxBufferPtr[Index] = Index;
-	 }*/
+    RxBufferPtr = (uint16_t *) RX_BUFFER_BASE;
 
-	while (1) {
+    Xil_DCacheDisable();          /* keep the original behaviour: buffer is DDR */
 
-		//reset the input buffer
-		XGpioPs_WritePin(&Gpio, BANK1_START_PIN, 1);
-		usleep(1000);
-		XGpioPs_WritePin(&Gpio, BANK1_START_PIN, 0);
+    uart_initial();
+    Gpio_Init();
+    ScuGic_Init();
 
-		//初始化AXI DMA
-		AXI_DMA_Init(&AxiDma0, XPAR_AXIDMA_0_DEVICE_ID);
+    /* one reset only: puts the FIFO in a known state, then it stays there */
+    fifo_reset_pulse();
 
-		//设置中断服务函数
-		// AXI_DMA_TxInt_Init(&AxiDma0, TX_INTR_ID, TxIntrHandler);
-		AXI_DMA_RxInt_Init(&AxiDma0, RX_INTR_ID, RxIntrHandler);
+    while (1) {
+        /* ---- 0. make sure nothing is being written, and the FIFO is empty - */
+        disarm_and_drain();
 
-		//在开始传输测试之前清除中断状态标志
-		TxDone = 0;
-		RxDone = 0;
-		Error = 0;
+        /* ---- 1. sampling clock ------------------------------------------- */
+        uart_wait_byte(&frequency_register);
+        clk_wiz_cfg(CLK_WIZ_ID, (double) frequency_register);
+        usleep(CLK_SETTLE_US);
 
-		u8 frequency_register;
-		u32 buffer_size;
-		// Polling: wait until 1 byte is received
-		while (!XUartPs_IsReceiveData(Config->BaseAddress))
-			;
-		frequency_register = XUartPs_RecvByte(Config->BaseAddress);
-		double freq0 = (double) frequency_register;
-		// dirve clk1
-		clk_wiz_cfg(CLK_WIZ_ID, freq0);
+        /* ---- 2. record length -------------------------------------------- */
+        uart_wait_byte(&lsb);
+        uart_wait_byte(&msb);
+        buffer_size = ((u32) msb << 8) | (u32) lsb;
+        if (buffer_size < 4)                buffer_size = 4;
+        if (buffer_size > MAX_RECORD_BYTES) buffer_size = MAX_RECORD_BYTES;
+        buffer_size &= ~3u;                 /* whole 32-bit words */
 
-		u8 lsb, msb, dumy;
+        /* ---- 3. buffer ---------------------------------------------------- */
+        for (Index = 0; Index < (int) (buffer_size / 2); Index++)
+            RxBufferPtr[Index] = 0;
 
-		// Wait for and read first byte (LSB)
-		while (!XUartPs_IsReceiveData(Config->BaseAddress))
-			; // Wait for data
-		lsb = XUartPs_RecvByte(Config->BaseAddress);
+        /* ---- 4. DMA ------------------------------------------------------- */
+        AXI_DMA_Init(&AxiDma0, XPAR_AXIDMA_0_DEVICE_ID);
+        AXI_DMA_RxInt_Init(&AxiDma0, RX_INTR_ID, RxIntrHandler);
+        TxDone = 0;
+        RxDone = 0;
+        Error  = 0;
 
-		// Wait for and read second byte (MSB)
-		while (!XUartPs_IsReceiveData(Config->BaseAddress))
-			; // Wait for data
-		msb = XUartPs_RecvByte(Config->BaseAddress);
+        if (XAxiDma_SimpleTransfer(&AxiDma0, (UINTPTR) RxBufferPtr, buffer_size,
+                                   XAXIDMA_DEVICE_TO_DMA) != XST_SUCCESS) {
+            xil_printf("ERR: S2MM transfer rejected\r\n");
+            continue;
+        }
 
-		buffer_size = (msb << 8) | lsb;
+        /* ---- 5. trigger --------------------------------------------------- */
+        uart_wait_byte(&trigger_type);
+        switch (trigger_type) {
+        case 0:                                   /* untriggered / free run   */
+            XGpioPs_Write(&Gpio, 2, 0x00000000);
+            uart_wait_byte(&dumy);
+            uart_wait_byte(&dumy);
+            break;
+        case 3:                                   /* trigger immediately      */
+            XGpioPs_Write(&Gpio, 2, 0x00030000);
+            uart_wait_byte(&dumy);
+            uart_wait_byte(&dumy);
+            break;
+        case 4:                                   /* external hard trigger    */
+            XGpioPs_Write(&Gpio, 2, 0x00040000);
+            uart_wait_byte(&dumy);
+            uart_wait_byte(&dumy);
+            break;
+        case 1:                                   /* ADC > threshold          */
+            uart_wait_byte(&lsb);
+            uart_wait_byte(&msb);
+            trigger_threshold = ((u16) msb << 8) | (u16) lsb;
+            XGpioPs_Write(&Gpio, 2, (0x01u << 16) | trigger_threshold);
+            break;
+        case 2:                                   /* ADC < threshold          */
+            uart_wait_byte(&lsb);
+            uart_wait_byte(&msb);
+            trigger_threshold = ((u16) msb << 8) | (u16) lsb;
+            XGpioPs_Write(&Gpio, 2, (0x02u << 16) | trigger_threshold);
+            break;
+        default:
+            XGpioPs_Write(&Gpio, 2, 0x00000000);
+            break;
+        }
 
-		//reset the buffer
-		for (Index = 0; Index < buffer_size / 2; Index++) {
-			RxBufferPtr[Index] = 0;
-		}
+        /* ---- 6. wait for completion (with a timeout) ---------------------- */
+        {
+            u32 guard = 0;
+            while (!RxDone && !Error && guard < 100000000u)
+                guard++;
+            if (!RxDone && !Error) {
+                xil_printf("ERR: DMA timeout\r\n");
+            }
+        }
 
-		// enable the input fifo
-		// XGpioPs_WritePin(&Gpio, EMIO_START_PIN, 1);
+        /* ---- 7. stop writing and drain ------------------------------------ */
+        disarm_and_drain();
 
-		//在DMA传输之前刷新Buffer
-		// Xil_DCacheFlushRange((UINTPTR)TxBufferPtr, TRANS_LENGTH*2);
+        /* ---- 8. stream the record out, high half of each word first ------- */
+        if (RxDone && !Error) {
+            u32 Length_in_u32 = buffer_size / 4;
+            u32 i;
+            for (i = 0; i < Length_in_u32; i++) {
+                uint32_t data = Xil_In32((u32) RxBufferPtr + i * 4);
+                XUartPs_SendByte(Config->BaseAddress, (data >> 16) & 0xFF);
+                XUartPs_SendByte(Config->BaseAddress, (data >> 24) & 0xFF);
+                XUartPs_SendByte(Config->BaseAddress, (data >>  0) & 0xFF);
+                XUartPs_SendByte(Config->BaseAddress, (data >>  8) & 0xFF);
+            }
+        }
+        wait_tx_idle();
+    }
 
-		//开启数据传输
-		// XAxiDma_SimpleTransfer(&AxiDma0,(UINTPTR) TxBufferPtr,TRANS_LENGTH*2, XAXIDMA_DMA_TO_DEVICE);
-
-		XAxiDma_SimpleTransfer(&AxiDma0, (UINTPTR) RxBufferPtr, buffer_size,
-		XAXIDMA_DEVICE_TO_DMA);
-
-		// Xil_DCacheInvalidateRange((UINTPTR) RxBufferPtr, TRANS_LENGTH * 2);
-
-		u16 trigger_threshold;
-
-		//waiting for the trigger signal, first trigger type
-		while (!XUartPs_IsReceiveData(Config->BaseAddress))
-			;
-		u8 trigger_type = XUartPs_RecvByte(Config->BaseAddress);
-		switch (trigger_type) {
-		// un trigger
-		case 0:
-			// assign the entire bank0 to 0
-			XGpioPs_Write(&Gpio, 2, 0x00000000);
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				;
-			dumy = XUartPs_RecvByte(Config->BaseAddress);
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				;
-			dumy = XUartPs_RecvByte(Config->BaseAddress);
-			break;
-			// trigger immediately
-		case 3:
-			// assign the last byte to 3
-			XGpioPs_Write(&Gpio, 2, 0x00030000);
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				;
-			dumy = XUartPs_RecvByte(Config->BaseAddress);
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				;
-			dumy = XUartPs_RecvByte(Config->BaseAddress);
-			break;
-			// hard trigger on g16 pin
-		case 4:
-			// assign the last byte to 4
-			// XGpioPs_WriteReg(XPAR_PS7_GPIO_0_BASEADDR, XGPIOPS_DATA_OFFSET, 0xFFFFFFFF);
-			XGpioPs_Write(&Gpio, 2, 0x00040000);
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				;
-			dumy = XUartPs_RecvByte(Config->BaseAddress);
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				;
-			dumy = XUartPs_RecvByte(Config->BaseAddress);
-			break;
-			// trigger threshold larger than
-		case 1:
-			// retrieve the other two bytes
-
-			// Wait for and read first byte (LSB)
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				; // Wait for data
-			lsb = XUartPs_RecvByte(Config->BaseAddress);
-
-			// Wait for and read second byte (MSB)
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				; // Wait for data
-			msb = XUartPs_RecvByte(Config->BaseAddress);
-
-			trigger_threshold = (msb << 8) | lsb;
-			//send the trigger
-
-			XGpioPs_Write(&Gpio, 2, (0x01 << 16) | trigger_threshold);
-			break;
-			// trigger threshold less than
-		case 2:
-			// retrieve the other two bytes
-
-			// Wait for and read first byte (LSB)
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				; // Wait for data
-			lsb = XUartPs_RecvByte(Config->BaseAddress);
-
-			// Wait for and read second byte (MSB)
-			while (!XUartPs_IsReceiveData(Config->BaseAddress))
-				; // Wait for data
-			msb = XUartPs_RecvByte(Config->BaseAddress);
-
-			trigger_threshold = (msb << 8) | lsb;
-			//send the trigger
-
-			XGpioPs_Write(&Gpio, 2, (0x02 << 16) | trigger_threshold);
-
-			break;
-
-		}
-
-		//等待TX完成、或者RX完成、或者传输错误，否则一直等待
-		while (!TxDone && !RxDone && !Error) {
-			/* 等待 */
-
-		}
-
-		// disable the input buffer
-		//XGpioPs_WritePin(&Gpio, EMIO_START_PIN, 0);
-		// un trigger
-		XGpioPs_Write(&Gpio, 2, 0x00000000);
-
-		// send the captured data to host
-		uint32_t Length_in_u32 = buffer_size / 4;
-		for (uint32_t i = 0; i < Length_in_u32; i++) {
-			// Read 32-bit word from memory
-			// Xil_Out32((u32)RxBuffer + i*4, 0xFFFFFFFF);
-			uint32_t data = Xil_In32((u32) RxBufferPtr + i * 4);
-
-			// Send each byte (LSB first)
-
-			XUartPs_SendByte(Config->BaseAddress, (data >> 16) & 0xFF); // Byte 2
-			XUartPs_SendByte(Config->BaseAddress, (data >> 24) & 0xFF); // Byte 3
-			XUartPs_SendByte(Config->BaseAddress, (data >> 0) & 0xFF); // Byte 0
-			XUartPs_SendByte(Config->BaseAddress, (data >> 8) & 0xFF); // Byte 1
-		}
-
-	}
-
-	return 0;
+    return 0;
 }

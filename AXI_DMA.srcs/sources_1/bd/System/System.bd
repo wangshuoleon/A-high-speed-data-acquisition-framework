@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xD9C8F265B1F6CB64",
+      "boundary_crc": "0xD00AECDCCDF291C4",
       "device": "xc7z020clg484-1",
       "name": "System",
       "synth_flow_mode": "Hierarchical",
@@ -15,9 +15,9 @@
         "axi_smc": ""
       },
       "Input_FIFO": {
-        "util_vector_logic_0": "",
         "fifo_generator_0": "",
-        "util_vector_logic_1": ""
+        "packer": "",
+        "drain": ""
       },
       "Clock_Module": {
         "clk_wiz_0": "",
@@ -39,6 +39,10 @@
           "m00_couplers": {},
           "m01_couplers": {}
         }
+      },
+      "eth": {
+        "gmii_to_rgmii_0": "",
+        "rst_200m": ""
       }
     },
     "interface_ports": {
@@ -137,6 +141,40 @@
         }
       },
       "hardtrigger_0": {
+        "direction": "I"
+      },
+      "RGMII_0_td": {
+        "direction": "O",
+        "left": "3",
+        "right": "0"
+      },
+      "RGMII_0_txc": {
+        "direction": "O"
+      },
+      "RGMII_0_tx_ctl": {
+        "direction": "O"
+      },
+      "RGMII_0_rd": {
+        "direction": "I",
+        "left": "3",
+        "right": "0"
+      },
+      "RGMII_0_rxc": {
+        "direction": "I"
+      },
+      "RGMII_0_rx_ctl": {
+        "direction": "I"
+      },
+      "MDIO_PHY_0_mdc": {
+        "direction": "O"
+      },
+      "MDIO_PHY_0_mdio_o": {
+        "direction": "O"
+      },
+      "MDIO_PHY_0_mdio_t": {
+        "direction": "O"
+      },
+      "MDIO_PHY_0_mdio_i": {
         "direction": "I"
       }
     },
@@ -249,6 +287,12 @@
           }
         },
         "interface_nets": {
+          "ps7_0_axi_periph_M00_AXI": {
+            "interface_ports": [
+              "S_AXI_LITE",
+              "axi_dma_0/S_AXI_LITE"
+            ]
+          },
           "axi_dma_0_M_AXI_S2MM": {
             "interface_ports": [
               "axi_dma_0/M_AXI_S2MM",
@@ -259,12 +303,6 @@
             "interface_ports": [
               "M00_AXI",
               "axi_smc/M00_AXI"
-            ]
-          },
-          "ps7_0_axi_periph_M00_AXI": {
-            "interface_ports": [
-              "S_AXI_LITE",
-              "axi_dma_0/S_AXI_LITE"
             ]
           }
         },
@@ -351,21 +389,15 @@
             "direction": "I",
             "left": "0",
             "right": "0"
+          },
+          "tvalid": {
+            "direction": "O"
+          },
+          "tready": {
+            "direction": "I"
           }
         },
         "components": {
-          "util_vector_logic_0": {
-            "vlnv": "xilinx.com:ip:util_vector_logic:2.0",
-            "xci_name": "System_util_vector_logic_0_0",
-            "parameters": {
-              "C_OPERATION": {
-                "value": "not"
-              },
-              "C_SIZE": {
-                "value": "1"
-              }
-            }
-          },
           "fifo_generator_0": {
             "vlnv": "xilinx.com:ip:fifo_generator:13.2",
             "xci_name": "System_fifo_generator_0_0",
@@ -383,86 +415,270 @@
                 "value": "1"
               },
               "Input_Data_Width": {
-                "value": "16"
+                "value": "32"
+              },
+              "Input_Depth": {
+                "value": "1024"
               },
               "Output_Data_Width": {
                 "value": "32"
               },
+              "Overflow_Flag": {
+                "value": "true"
+              },
+              "Performance_Options": {
+                "value": "First_Word_Fall_Through"
+              },
               "Programmable_Empty_Type": {
                 "value": "Single_Programmable_Empty_Threshold_Constant"
+              },
+              "Underflow_Flag": {
+                "value": "true"
               }
             }
           },
-          "util_vector_logic_1": {
-            "vlnv": "xilinx.com:ip:util_vector_logic:2.0",
-            "xci_name": "System_util_vector_logic_1_0",
-            "parameters": {
-              "C_SIZE": {
-                "value": "1"
+          "packer": {
+            "vlnv": "xilinx.com:module_ref:adc_word_packer:1.0",
+            "xci_name": "System_packer_0",
+            "reference_info": {
+              "ref_type": "hdl",
+              "ref_name": "adc_word_packer",
+              "boundary_crc": "0x0"
+            },
+            "ports": {
+              "adc_clk": {
+                "type": "clk",
+                "direction": "I",
+                "parameters": {
+                  "ASSOCIATED_RESET": {
+                    "value": "reset",
+                    "value_src": "constant"
+                  },
+                  "CLK_DOMAIN": {
+                    "value": "/Clock_Module/clk_wiz_0_clk_out1",
+                    "value_src": "ip_prop"
+                  },
+                  "FREQ_HZ": {
+                    "value": "5000000",
+                    "value_src": "ip_prop"
+                  },
+                  "PHASE": {
+                    "value": "0.0",
+                    "value_src": "ip_prop"
+                  }
+                }
+              },
+              "reset": {
+                "type": "rst",
+                "direction": "I"
+              },
+              "adc": {
+                "direction": "I",
+                "left": "15",
+                "right": "0"
+              },
+              "enable": {
+                "direction": "I"
+              },
+              "wr_en": {
+                "direction": "O"
+              },
+              "din": {
+                "direction": "O",
+                "left": "31",
+                "right": "0"
+              }
+            }
+          },
+          "drain": {
+            "vlnv": "xilinx.com:module_ref:fifo_drain:1.0",
+            "xci_name": "System_drain_0",
+            "reference_info": {
+              "ref_type": "hdl",
+              "ref_name": "fifo_drain",
+              "boundary_crc": "0x0"
+            },
+            "interface_ports": {
+              "interface_axis": {
+                "mode": "Master",
+                "vlnv": "xilinx.com:interface:axis_rtl:1.0",
+                "parameters": {
+                  "HAS_TKEEP": {
+                    "value": "0",
+                    "value_src": "constant"
+                  },
+                  "HAS_TLAST": {
+                    "value": "0",
+                    "value_src": "constant"
+                  },
+                  "HAS_TREADY": {
+                    "value": "1",
+                    "value_src": "constant"
+                  },
+                  "HAS_TSTRB": {
+                    "value": "0",
+                    "value_src": "constant"
+                  },
+                  "TDATA_NUM_BYTES": {
+                    "value": "4",
+                    "value_src": "auto"
+                  },
+                  "TDEST_WIDTH": {
+                    "value": "0",
+                    "value_src": "constant"
+                  },
+                  "TID_WIDTH": {
+                    "value": "0",
+                    "value_src": "constant"
+                  },
+                  "TUSER_WIDTH": {
+                    "value": "0",
+                    "value_src": "constant"
+                  }
+                },
+                "port_maps": {
+                  "TDATA": {
+                    "physical_name": "tdata",
+                    "direction": "O",
+                    "left": "31",
+                    "right": "0"
+                  },
+                  "TVALID": {
+                    "physical_name": "tvalid",
+                    "direction": "O"
+                  },
+                  "TREADY": {
+                    "physical_name": "tready",
+                    "direction": "I"
+                  }
+                }
+              }
+            },
+            "ports": {
+              "rd_clk": {
+                "type": "clk",
+                "direction": "I",
+                "parameters": {
+                  "ASSOCIATED_RESET": {
+                    "value": "reset",
+                    "value_src": "constant"
+                  },
+                  "CLK_DOMAIN": {
+                    "value": "System_processing_system7_0_0_FCLK_CLK0",
+                    "value_src": "default_prop"
+                  },
+                  "FREQ_HZ": {
+                    "value": "100000000",
+                    "value_src": "user_prop"
+                  }
+                }
+              },
+              "reset": {
+                "type": "rst",
+                "direction": "I"
+              },
+              "wr_en_adc": {
+                "direction": "I"
+              },
+              "empty": {
+                "direction": "I"
+              },
+              "dout": {
+                "direction": "I",
+                "left": "31",
+                "right": "0"
+              },
+              "rd_en": {
+                "direction": "O"
+              },
+              "draining": {
+                "direction": "O"
               }
             }
           }
         },
         "nets": {
-          "fifo_generator_0_empty": {
-            "ports": [
-              "fifo_generator_0/empty",
-              "util_vector_logic_0/Op1"
-            ]
-          },
-          "util_vector_logic_1_Res": {
-            "ports": [
-              "util_vector_logic_1/Res",
-              "fifo_generator_0/rd_en"
-            ]
-          },
-          "Net1": {
-            "ports": [
-              "util_vector_logic_0/Res",
-              "Op2",
-              "util_vector_logic_1/Op2"
-            ]
-          },
           "gpio1_Dout": {
             "ports": [
               "rst",
-              "fifo_generator_0/rst"
+              "fifo_generator_0/rst",
+              "packer/reset",
+              "drain/reset"
             ]
           },
           "clk_wiz_0_clk_out1": {
             "ports": [
               "adc_clk",
-              "fifo_generator_0/wr_clk"
+              "fifo_generator_0/wr_clk",
+              "packer/adc_clk"
             ]
           },
           "processing_system7_0_FCLK_CLK0": {
             "ports": [
               "rd_clk",
-              "fifo_generator_0/rd_clk"
+              "fifo_generator_0/rd_clk",
+              "drain/rd_clk"
             ]
           },
           "din_0_1": {
             "ports": [
               "din_0",
-              "fifo_generator_0/din"
+              "packer/adc"
             ]
           },
           "util_vector_logic_2_Res1": {
             "ports": [
               "wr_en",
+              "packer/enable",
+              "drain/wr_en_adc"
+            ]
+          },
+          "packer_din": {
+            "ports": [
+              "packer/din",
+              "fifo_generator_0/din"
+            ]
+          },
+          "packer_wr_en": {
+            "ports": [
+              "packer/wr_en",
               "fifo_generator_0/wr_en"
+            ]
+          },
+          "fifo_generator_0_empty": {
+            "ports": [
+              "fifo_generator_0/empty",
+              "drain/empty"
             ]
           },
           "fifo_generator_0_dout": {
             "ports": [
               "fifo_generator_0/dout",
+              "drain/dout"
+            ]
+          },
+          "drain_tdata": {
+            "ports": [
+              "drain/tdata",
               "dout"
             ]
           },
-          "axi_dma_0_s_axis_s2mm_tready1": {
+          "drain_tvalid": {
             "ports": [
-              "Op1",
-              "util_vector_logic_1/Op1"
+              "drain/tvalid",
+              "tvalid"
+            ]
+          },
+          "tready_1": {
+            "ports": [
+              "tready",
+              "drain/tready"
+            ]
+          },
+          "drain_rd_en": {
+            "ports": [
+              "drain/rd_en",
+              "fifo_generator_0/rd_en"
             ]
           }
         }
@@ -610,6 +826,10 @@
           "M01_AXI": {
             "mode": "Master",
             "vlnv": "xilinx.com:interface:aximm_rtl:1.0"
+          },
+          "MDIO_ETHERNET_0": {
+            "mode": "Master",
+            "vlnv": "xilinx.com:interface:mdio_rtl:1.0"
           }
         },
         "ports": {
@@ -656,6 +876,54 @@
             "direction": "O",
             "left": "0",
             "right": "0"
+          },
+          "FCLK_CLK2": {
+            "type": "clk",
+            "direction": "O"
+          },
+          "FCLK_RESET0_N": {
+            "type": "rst",
+            "direction": "O"
+          },
+          "ENET0_GMII_TXD": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          },
+          "ENET0_GMII_TX_EN": {
+            "direction": "O",
+            "left": "0",
+            "right": "0"
+          },
+          "ENET0_GMII_TX_ER": {
+            "direction": "O",
+            "left": "0",
+            "right": "0"
+          },
+          "ENET0_GMII_TX_CLK": {
+            "type": "clk",
+            "direction": "I"
+          },
+          "ENET0_GMII_RXD": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "ENET0_GMII_RX_DV": {
+            "direction": "I"
+          },
+          "ENET0_GMII_RX_ER": {
+            "direction": "I"
+          },
+          "ENET0_GMII_RX_CLK": {
+            "type": "clk",
+            "direction": "I"
+          },
+          "ENET0_GMII_COL": {
+            "direction": "I"
+          },
+          "ENET0_GMII_CRS": {
+            "direction": "I"
           }
         },
         "components": {
@@ -679,7 +947,7 @@
                 "value": "10.158730"
               },
               "PCW_ACT_ENET0_PERIPHERAL_FREQMHZ": {
-                "value": "10.000000"
+                "value": "125.000000"
               },
               "PCW_ACT_ENET1_PERIPHERAL_FREQMHZ": {
                 "value": "10.000000"
@@ -691,7 +959,7 @@
                 "value": "50.000000"
               },
               "PCW_ACT_FPGA2_PERIPHERAL_FREQMHZ": {
-                "value": "10.000000"
+                "value": "200.000000"
               },
               "PCW_ACT_FPGA3_PERIPHERAL_FREQMHZ": {
                 "value": "10.000000"
@@ -781,7 +1049,7 @@
                 "value": "50000000"
               },
               "PCW_CLK2_FREQ": {
-                "value": "10000000"
+                "value": "200000000"
               },
               "PCW_CLK3_FREQ": {
                 "value": "10000000"
@@ -831,11 +1099,26 @@
               "PCW_DQ_WIDTH": {
                 "value": "32"
               },
-              "PCW_ENET0_PERIPHERAL_CLKSRC": {
-                "value": "IO PLL"
+              "PCW_ENET0_BASEADDR": {
+                "value": "0xE000B000"
+              },
+              "PCW_ENET0_ENET0_IO": {
+                "value": "EMIO"
+              },
+              "PCW_ENET0_GRP_MDIO_ENABLE": {
+                "value": "1"
+              },
+              "PCW_ENET0_GRP_MDIO_IO": {
+                "value": "EMIO"
+              },
+              "PCW_ENET0_HIGHADDR": {
+                "value": "0xE000BFFF"
               },
               "PCW_ENET0_PERIPHERAL_ENABLE": {
-                "value": "0"
+                "value": "1"
+              },
+              "PCW_ENET0_PERIPHERAL_FREQMHZ": {
+                "value": "1000 Mbps"
               },
               "PCW_ENET1_PERIPHERAL_CLKSRC": {
                 "value": "IO PLL"
@@ -862,7 +1145,7 @@
                 "value": "1"
               },
               "PCW_EN_CLK2_PORT": {
-                "value": "0"
+                "value": "1"
               },
               "PCW_EN_CLK3_PORT": {
                 "value": "0"
@@ -895,7 +1178,7 @@
                 "value": "0"
               },
               "PCW_EN_EMIO_ENET0": {
-                "value": "0"
+                "value": "1"
               },
               "PCW_EN_EMIO_ENET1": {
                 "value": "0"
@@ -958,7 +1241,7 @@
                 "value": "0"
               },
               "PCW_EN_ENET0": {
-                "value": "0"
+                "value": "1"
               },
               "PCW_EN_ENET1": {
                 "value": "0"
@@ -1059,6 +1342,9 @@
               "PCW_FCLK_CLK1_BUF": {
                 "value": "FALSE"
               },
+              "PCW_FCLK_CLK2_BUF": {
+                "value": "FALSE"
+              },
               "PCW_FPGA0_PERIPHERAL_FREQMHZ": {
                 "value": "100"
               },
@@ -1066,7 +1352,7 @@
                 "value": "50"
               },
               "PCW_FPGA2_PERIPHERAL_FREQMHZ": {
-                "value": "50"
+                "value": "200"
               },
               "PCW_FPGA3_PERIPHERAL_FREQMHZ": {
                 "value": "50"
@@ -1075,6 +1361,9 @@
                 "value": "1"
               },
               "PCW_FPGA_FCLK1_ENABLE": {
+                "value": "1"
+              },
+              "PCW_FPGA_FCLK2_ENABLE": {
                 "value": "1"
               },
               "PCW_GP0_EN_MODIFIABLE_TXN": {
@@ -1305,6 +1594,9 @@
               "PCW_OVERRIDE_BASIC_CLOCK": {
                 "value": "0"
               },
+              "PCW_P2F_ENET0_INTR": {
+                "value": "0"
+              },
               "PCW_P2F_QSPI_INTR": {
                 "value": "0"
               },
@@ -1454,15 +1746,6 @@
               },
               "PCW_S_AXI_HP0_ID_WIDTH": {
                 "value": "6"
-              },
-              "PCW_S_AXI_HP1_DATA_WIDTH": {
-                "value": "64"
-              },
-              "PCW_S_AXI_HP2_DATA_WIDTH": {
-                "value": "64"
-              },
-              "PCW_S_AXI_HP3_DATA_WIDTH": {
-                "value": "64"
               },
               "PCW_TPIU_PERIPHERAL_CLKSRC": {
                 "value": "External"
@@ -1826,6 +2109,9 @@
               },
               "PCW_WDT_PERIPHERAL_ENABLE": {
                 "value": "0"
+              },
+              "preset": {
+                "value": "None"
               }
             }
           },
@@ -1890,7 +2176,7 @@
           },
           "ila_0": {
             "vlnv": "xilinx.com:ip:ila:6.2",
-            "xci_name": "System_ila_0_1",
+            "xci_name": "System_ila_0_0",
             "parameters": {
               "ALL_PROBE_SAME_MU_CNT": {
                 "value": "2"
@@ -2284,16 +2570,16 @@
               }
             },
             "interface_nets": {
-              "xbar_to_m00_couplers": {
-                "interface_ports": [
-                  "xbar/M00_AXI",
-                  "m00_couplers/S_AXI"
-                ]
-              },
               "m01_couplers_to_ps7_0_axi_periph": {
                 "interface_ports": [
                   "M01_AXI",
                   "m01_couplers/M_AXI"
+                ]
+              },
+              "xbar_to_m00_couplers": {
+                "interface_ports": [
+                  "xbar/M00_AXI",
+                  "m00_couplers/S_AXI"
                 ]
               },
               "xbar_to_m01_couplers": {
@@ -2308,16 +2594,16 @@
                   "s00_couplers/S_AXI"
                 ]
               },
-              "m00_couplers_to_ps7_0_axi_periph": {
-                "interface_ports": [
-                  "M00_AXI",
-                  "m00_couplers/M_AXI"
-                ]
-              },
               "s00_couplers_to_xbar": {
                 "interface_ports": [
                   "s00_couplers/M_AXI",
                   "xbar/S00_AXI"
+                ]
+              },
+              "m00_couplers_to_ps7_0_axi_periph": {
+                "interface_ports": [
+                  "M00_AXI",
+                  "m00_couplers/M_AXI"
                 ]
               }
             },
@@ -2356,18 +2642,6 @@
               "ps7_0_axi_periph/M01_AXI"
             ]
           },
-          "ps7_0_axi_periph_M00_AXI": {
-            "interface_ports": [
-              "M00_AXI",
-              "ps7_0_axi_periph/M00_AXI"
-            ]
-          },
-          "processing_system7_0_FIXED_IO": {
-            "interface_ports": [
-              "FIXED_IO",
-              "processing_system7_0/FIXED_IO"
-            ]
-          },
           "processing_system7_0_DDR": {
             "interface_ports": [
               "DDR",
@@ -2380,16 +2654,34 @@
               "processing_system7_0/UART_0"
             ]
           },
+          "processing_system7_0_M_AXI_GP0": {
+            "interface_ports": [
+              "processing_system7_0/M_AXI_GP0",
+              "ps7_0_axi_periph/S00_AXI"
+            ]
+          },
+          "ps7_0_axi_periph_M00_AXI": {
+            "interface_ports": [
+              "M00_AXI",
+              "ps7_0_axi_periph/M00_AXI"
+            ]
+          },
           "axi_smc_M00_AXI": {
             "interface_ports": [
               "S_AXI_HP0",
               "processing_system7_0/S_AXI_HP0"
             ]
           },
-          "processing_system7_0_M_AXI_GP0": {
+          "processing_system7_0_FIXED_IO": {
             "interface_ports": [
-              "processing_system7_0/M_AXI_GP0",
-              "ps7_0_axi_periph/S00_AXI"
+              "FIXED_IO",
+              "processing_system7_0/FIXED_IO"
+            ]
+          },
+          "processing_system7_0_MDIO_ETHERNET_0": {
+            "interface_ports": [
+              "MDIO_ETHERNET_0",
+              "processing_system7_0/MDIO_ETHERNET_0"
             ]
           }
         },
@@ -2404,7 +2696,8 @@
           "processing_system7_0_FCLK_RESET0_N": {
             "ports": [
               "processing_system7_0/FCLK_RESET0_N",
-              "rst_ps7_0_100M/ext_reset_in"
+              "rst_ps7_0_100M/ext_reset_in",
+              "FCLK_RESET0_N"
             ]
           },
           "rst_ps7_0_100M_peripheral_reset": {
@@ -2495,27 +2788,344 @@
               "util_vector_logic_2/Res",
               "Res"
             ]
+          },
+          "processing_system7_0_FCLK_CLK2": {
+            "ports": [
+              "processing_system7_0/FCLK_CLK2",
+              "FCLK_CLK2"
+            ]
+          },
+          "processing_system7_0_ENET0_GMII_TXD": {
+            "ports": [
+              "processing_system7_0/ENET0_GMII_TXD",
+              "ENET0_GMII_TXD"
+            ]
+          },
+          "processing_system7_0_ENET0_GMII_TX_EN": {
+            "ports": [
+              "processing_system7_0/ENET0_GMII_TX_EN",
+              "ENET0_GMII_TX_EN"
+            ]
+          },
+          "processing_system7_0_ENET0_GMII_TX_ER": {
+            "ports": [
+              "processing_system7_0/ENET0_GMII_TX_ER",
+              "ENET0_GMII_TX_ER"
+            ]
+          },
+          "ENET0_GMII_TX_CLK_1": {
+            "ports": [
+              "ENET0_GMII_TX_CLK",
+              "processing_system7_0/ENET0_GMII_TX_CLK"
+            ]
+          },
+          "ENET0_GMII_RXD_1": {
+            "ports": [
+              "ENET0_GMII_RXD",
+              "processing_system7_0/ENET0_GMII_RXD"
+            ]
+          },
+          "ENET0_GMII_RX_DV_1": {
+            "ports": [
+              "ENET0_GMII_RX_DV",
+              "processing_system7_0/ENET0_GMII_RX_DV"
+            ]
+          },
+          "ENET0_GMII_RX_ER_1": {
+            "ports": [
+              "ENET0_GMII_RX_ER",
+              "processing_system7_0/ENET0_GMII_RX_ER"
+            ]
+          },
+          "ENET0_GMII_RX_CLK_1": {
+            "ports": [
+              "ENET0_GMII_RX_CLK",
+              "processing_system7_0/ENET0_GMII_RX_CLK"
+            ]
+          },
+          "ENET0_GMII_COL_1": {
+            "ports": [
+              "ENET0_GMII_COL",
+              "processing_system7_0/ENET0_GMII_COL"
+            ]
+          },
+          "ENET0_GMII_CRS_1": {
+            "ports": [
+              "ENET0_GMII_CRS",
+              "processing_system7_0/ENET0_GMII_CRS"
+            ]
+          }
+        }
+      },
+      "eth": {
+        "interface_ports": {
+          "MDIO_GEM": {
+            "mode": "Slave",
+            "vlnv": "xilinx.com:interface:mdio_rtl:1.0"
+          }
+        },
+        "ports": {
+          "clkin": {
+            "type": "clk",
+            "direction": "I"
+          },
+          "ext_reset_in": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "gmii_txd": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "gmii_tx_en": {
+            "direction": "I",
+            "left": "0",
+            "right": "0"
+          },
+          "gmii_tx_er": {
+            "direction": "I",
+            "left": "0",
+            "right": "0"
+          },
+          "gmii_tx_clk": {
+            "type": "clk",
+            "direction": "O"
+          },
+          "gmii_rxd": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          },
+          "gmii_rx_dv": {
+            "direction": "O"
+          },
+          "gmii_rx_er": {
+            "direction": "O"
+          },
+          "gmii_rx_clk": {
+            "type": "clk",
+            "direction": "O"
+          },
+          "gmii_col": {
+            "direction": "O"
+          },
+          "gmii_crs": {
+            "direction": "O"
+          },
+          "RGMII_0_td": {
+            "direction": "O",
+            "left": "3",
+            "right": "0"
+          },
+          "RGMII_0_txc": {
+            "type": "clk",
+            "direction": "O"
+          },
+          "RGMII_0_tx_ctl": {
+            "direction": "O"
+          },
+          "RGMII_0_rd": {
+            "direction": "I",
+            "left": "3",
+            "right": "0"
+          },
+          "RGMII_0_rxc": {
+            "type": "clk",
+            "direction": "I"
+          },
+          "RGMII_0_rx_ctl": {
+            "direction": "I"
+          },
+          "MDIO_PHY_0_mdc": {
+            "type": "clk",
+            "direction": "O"
+          },
+          "MDIO_PHY_0_mdio_o": {
+            "direction": "O"
+          },
+          "MDIO_PHY_0_mdio_t": {
+            "direction": "O"
+          },
+          "MDIO_PHY_0_mdio_i": {
+            "direction": "I"
+          }
+        },
+        "components": {
+          "gmii_to_rgmii_0": {
+            "vlnv": "xilinx.com:ip:gmii_to_rgmii:4.0",
+            "xci_name": "System_gmii_to_rgmii_0_0",
+            "parameters": {
+              "C_EXTERNAL_CLOCK": {
+                "value": "false"
+              },
+              "SupportLevel": {
+                "value": "Include_Shared_Logic_in_Core"
+              }
+            }
+          },
+          "rst_200m": {
+            "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
+            "xci_name": "System_rst_200m_0"
+          }
+        },
+        "interface_nets": {
+          "MDIO_GEM_1": {
+            "interface_ports": [
+              "MDIO_GEM",
+              "gmii_to_rgmii_0/MDIO_GEM"
+            ]
+          }
+        },
+        "nets": {
+          "clkin_1": {
+            "ports": [
+              "clkin",
+              "gmii_to_rgmii_0/clkin",
+              "rst_200m/slowest_sync_clk"
+            ]
+          },
+          "ext_reset_in_1": {
+            "ports": [
+              "ext_reset_in",
+              "rst_200m/ext_reset_in"
+            ]
+          },
+          "rst_200m_peripheral_reset": {
+            "ports": [
+              "rst_200m/peripheral_reset",
+              "gmii_to_rgmii_0/tx_reset",
+              "gmii_to_rgmii_0/rx_reset"
+            ]
+          },
+          "gmii_txd_1": {
+            "ports": [
+              "gmii_txd",
+              "gmii_to_rgmii_0/gmii_txd"
+            ]
+          },
+          "gmii_tx_en_1": {
+            "ports": [
+              "gmii_tx_en",
+              "gmii_to_rgmii_0/gmii_tx_en"
+            ]
+          },
+          "gmii_tx_er_1": {
+            "ports": [
+              "gmii_tx_er",
+              "gmii_to_rgmii_0/gmii_tx_er"
+            ]
+          },
+          "gmii_to_rgmii_0_gmii_tx_clk": {
+            "ports": [
+              "gmii_to_rgmii_0/gmii_tx_clk",
+              "gmii_tx_clk"
+            ]
+          },
+          "gmii_to_rgmii_0_gmii_rxd": {
+            "ports": [
+              "gmii_to_rgmii_0/gmii_rxd",
+              "gmii_rxd"
+            ]
+          },
+          "gmii_to_rgmii_0_gmii_rx_dv": {
+            "ports": [
+              "gmii_to_rgmii_0/gmii_rx_dv",
+              "gmii_rx_dv"
+            ]
+          },
+          "gmii_to_rgmii_0_gmii_rx_er": {
+            "ports": [
+              "gmii_to_rgmii_0/gmii_rx_er",
+              "gmii_rx_er"
+            ]
+          },
+          "gmii_to_rgmii_0_gmii_rx_clk": {
+            "ports": [
+              "gmii_to_rgmii_0/gmii_rx_clk",
+              "gmii_rx_clk"
+            ]
+          },
+          "gmii_to_rgmii_0_gmii_col": {
+            "ports": [
+              "gmii_to_rgmii_0/gmii_col",
+              "gmii_col"
+            ]
+          },
+          "gmii_to_rgmii_0_gmii_crs": {
+            "ports": [
+              "gmii_to_rgmii_0/gmii_crs",
+              "gmii_crs"
+            ]
+          },
+          "gmii_to_rgmii_0_rgmii_txd": {
+            "ports": [
+              "gmii_to_rgmii_0/rgmii_txd",
+              "RGMII_0_td"
+            ]
+          },
+          "gmii_to_rgmii_0_rgmii_txc": {
+            "ports": [
+              "gmii_to_rgmii_0/rgmii_txc",
+              "RGMII_0_txc"
+            ]
+          },
+          "gmii_to_rgmii_0_rgmii_tx_ctl": {
+            "ports": [
+              "gmii_to_rgmii_0/rgmii_tx_ctl",
+              "RGMII_0_tx_ctl"
+            ]
+          },
+          "RGMII_0_rd_1": {
+            "ports": [
+              "RGMII_0_rd",
+              "gmii_to_rgmii_0/rgmii_rxd"
+            ]
+          },
+          "RGMII_0_rxc_1": {
+            "ports": [
+              "RGMII_0_rxc",
+              "gmii_to_rgmii_0/rgmii_rxc"
+            ]
+          },
+          "RGMII_0_rx_ctl_1": {
+            "ports": [
+              "RGMII_0_rx_ctl",
+              "gmii_to_rgmii_0/rgmii_rx_ctl"
+            ]
+          },
+          "gmii_to_rgmii_0_mdio_phy_mdc": {
+            "ports": [
+              "gmii_to_rgmii_0/mdio_phy_mdc",
+              "MDIO_PHY_0_mdc"
+            ]
+          },
+          "gmii_to_rgmii_0_mdio_phy_o": {
+            "ports": [
+              "gmii_to_rgmii_0/mdio_phy_o",
+              "MDIO_PHY_0_mdio_o"
+            ]
+          },
+          "gmii_to_rgmii_0_mdio_phy_t": {
+            "ports": [
+              "gmii_to_rgmii_0/mdio_phy_t",
+              "MDIO_PHY_0_mdio_t"
+            ]
+          },
+          "MDIO_PHY_0_mdio_i_1": {
+            "ports": [
+              "MDIO_PHY_0_mdio_i",
+              "gmii_to_rgmii_0/mdio_phy_i"
+            ]
           }
         }
       }
     },
     "interface_nets": {
-      "processing_system7_0_DDR": {
-        "interface_ports": [
-          "DDR",
-          "Controller/DDR"
-        ]
-      },
       "axi_smc_M00_AXI": {
         "interface_ports": [
           "DMA/M00_AXI",
           "Controller/S_AXI_HP0"
-        ]
-      },
-      "processing_system7_0_UART_0": {
-        "interface_ports": [
-          "UART_0_0",
-          "Controller/UART_0_0"
         ]
       },
       "ps7_0_axi_periph_M01_AXI": {
@@ -2530,10 +3140,28 @@
           "DMA/S_AXI_LITE"
         ]
       },
+      "processing_system7_0_UART_0": {
+        "interface_ports": [
+          "UART_0_0",
+          "Controller/UART_0_0"
+        ]
+      },
       "processing_system7_0_FIXED_IO": {
         "interface_ports": [
           "FIXED_IO",
           "Controller/FIXED_IO"
+        ]
+      },
+      "processing_system7_0_DDR": {
+        "interface_ports": [
+          "DDR",
+          "Controller/DDR"
+        ]
+      },
+      "MDIO_GEM_1": {
+        "interface_ports": [
+          "eth/MDIO_GEM",
+          "Controller/MDIO_ETHERNET_0"
         ]
       }
     },
@@ -2551,18 +3179,6 @@
           "Controller/S00_ARESETN",
           "DMA/aresetn",
           "Clock_Module/s_axi_aresetn"
-        ]
-      },
-      "axi_dma_0_s_axis_s2mm_tready1": {
-        "ports": [
-          "DMA/s_axis_s2mm_tready",
-          "Input_FIFO/Op1"
-        ]
-      },
-      "Net1": {
-        "ports": [
-          "Input_FIFO/Op2",
-          "DMA/s_axis_s2mm_tvalid"
         ]
       },
       "clk_wiz_0_clk_out1": {
@@ -2614,6 +3230,150 @@
         "ports": [
           "Controller/FCLK_CLK1",
           "Clock_Module/BUFG_I"
+        ]
+      },
+      "s_axis_s2mm_tvalid_1": {
+        "ports": [
+          "Input_FIFO/tvalid",
+          "DMA/s_axis_s2mm_tvalid"
+        ]
+      },
+      "DMA_s_axis_s2mm_tready": {
+        "ports": [
+          "DMA/s_axis_s2mm_tready",
+          "Input_FIFO/tready"
+        ]
+      },
+      "Controller_FCLK_CLK2": {
+        "ports": [
+          "Controller/FCLK_CLK2",
+          "eth/clkin"
+        ]
+      },
+      "Controller_FCLK_RESET0_N": {
+        "ports": [
+          "Controller/FCLK_RESET0_N",
+          "eth/ext_reset_in"
+        ]
+      },
+      "Controller_ENET0_GMII_TXD": {
+        "ports": [
+          "Controller/ENET0_GMII_TXD",
+          "eth/gmii_txd"
+        ]
+      },
+      "Controller_ENET0_GMII_TX_EN": {
+        "ports": [
+          "Controller/ENET0_GMII_TX_EN",
+          "eth/gmii_tx_en"
+        ]
+      },
+      "Controller_ENET0_GMII_TX_ER": {
+        "ports": [
+          "Controller/ENET0_GMII_TX_ER",
+          "eth/gmii_tx_er"
+        ]
+      },
+      "eth_gmii_tx_clk": {
+        "ports": [
+          "eth/gmii_tx_clk",
+          "Controller/ENET0_GMII_TX_CLK"
+        ]
+      },
+      "eth_gmii_rxd": {
+        "ports": [
+          "eth/gmii_rxd",
+          "Controller/ENET0_GMII_RXD"
+        ]
+      },
+      "eth_gmii_rx_dv": {
+        "ports": [
+          "eth/gmii_rx_dv",
+          "Controller/ENET0_GMII_RX_DV"
+        ]
+      },
+      "eth_gmii_rx_er": {
+        "ports": [
+          "eth/gmii_rx_er",
+          "Controller/ENET0_GMII_RX_ER"
+        ]
+      },
+      "eth_gmii_rx_clk": {
+        "ports": [
+          "eth/gmii_rx_clk",
+          "Controller/ENET0_GMII_RX_CLK"
+        ]
+      },
+      "eth_gmii_col": {
+        "ports": [
+          "eth/gmii_col",
+          "Controller/ENET0_GMII_COL"
+        ]
+      },
+      "eth_gmii_crs": {
+        "ports": [
+          "eth/gmii_crs",
+          "Controller/ENET0_GMII_CRS"
+        ]
+      },
+      "eth_RGMII_0_td": {
+        "ports": [
+          "eth/RGMII_0_td",
+          "RGMII_0_td"
+        ]
+      },
+      "eth_RGMII_0_txc": {
+        "ports": [
+          "eth/RGMII_0_txc",
+          "RGMII_0_txc"
+        ]
+      },
+      "eth_RGMII_0_tx_ctl": {
+        "ports": [
+          "eth/RGMII_0_tx_ctl",
+          "RGMII_0_tx_ctl"
+        ]
+      },
+      "RGMII_0_rd_1": {
+        "ports": [
+          "RGMII_0_rd",
+          "eth/RGMII_0_rd"
+        ]
+      },
+      "RGMII_0_rxc_1": {
+        "ports": [
+          "RGMII_0_rxc",
+          "eth/RGMII_0_rxc"
+        ]
+      },
+      "RGMII_0_rx_ctl_1": {
+        "ports": [
+          "RGMII_0_rx_ctl",
+          "eth/RGMII_0_rx_ctl"
+        ]
+      },
+      "eth_MDIO_PHY_0_mdc": {
+        "ports": [
+          "eth/MDIO_PHY_0_mdc",
+          "MDIO_PHY_0_mdc"
+        ]
+      },
+      "eth_MDIO_PHY_0_mdio_o": {
+        "ports": [
+          "eth/MDIO_PHY_0_mdio_o",
+          "MDIO_PHY_0_mdio_o"
+        ]
+      },
+      "eth_MDIO_PHY_0_mdio_t": {
+        "ports": [
+          "eth/MDIO_PHY_0_mdio_t",
+          "MDIO_PHY_0_mdio_t"
+        ]
+      },
+      "MDIO_PHY_0_mdio_i_1": {
+        "ports": [
+          "MDIO_PHY_0_mdio_i",
+          "eth/MDIO_PHY_0_mdio_i"
         ]
       }
     },

@@ -1,7 +1,7 @@
 //Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 //--------------------------------------------------------------------------------
 //Tool Version: Vivado v.2018.3 (win64) Build 2405991 Thu Dec  6 23:38:27 MST 2018
-//Date        : Tue Sep  2 00:42:11 2025
+//Date        : Sun Dec 13 18:24:27 2026
 //Host        : LAPTOP-85RG0KL6 running 64-bit major release  (build 9200)
 //Command     : generate_target System_wrapper.bd
 //Design      : System_wrapper
@@ -31,6 +31,16 @@ module System_wrapper
     FIXED_IO_ps_clk,
     FIXED_IO_ps_porb,
     FIXED_IO_ps_srstb,
+    MDIO_PHY_0_mdc,
+    MDIO_PHY_0_mdio_i,
+    MDIO_PHY_0_mdio_o,
+    MDIO_PHY_0_mdio_t,
+    RGMII_0_rd,
+    RGMII_0_rx_ctl,
+    RGMII_0_rxc,
+    RGMII_0_td,
+    RGMII_0_tx_ctl,
+    RGMII_0_txc,
     UART_0_0_rxd,
     UART_0_0_txd,
     adc_clk,
@@ -57,6 +67,16 @@ module System_wrapper
   inout FIXED_IO_ps_clk;
   inout FIXED_IO_ps_porb;
   inout FIXED_IO_ps_srstb;
+  output MDIO_PHY_0_mdc;
+  input MDIO_PHY_0_mdio_i;
+  output MDIO_PHY_0_mdio_o;
+  output MDIO_PHY_0_mdio_t;
+  input [3:0]RGMII_0_rd;
+  input RGMII_0_rx_ctl;
+  input RGMII_0_rxc;
+  output [3:0]RGMII_0_td;
+  output RGMII_0_tx_ctl;
+  output RGMII_0_txc;
   input UART_0_0_rxd;
   output UART_0_0_txd;
   output [0:0]adc_clk;
@@ -84,6 +104,16 @@ module System_wrapper
   wire FIXED_IO_ps_clk;
   wire FIXED_IO_ps_porb;
   wire FIXED_IO_ps_srstb;
+  wire MDIO_PHY_0_mdc;
+  wire MDIO_PHY_0_mdio_i;
+  wire MDIO_PHY_0_mdio_o;
+  wire MDIO_PHY_0_mdio_t;
+  wire [3:0]RGMII_0_rd;
+  wire RGMII_0_rx_ctl;
+  wire RGMII_0_rxc;
+  wire [3:0]RGMII_0_td;
+  wire RGMII_0_tx_ctl;
+  wire RGMII_0_txc;
   wire UART_0_0_rxd;
   wire UART_0_0_txd;
   wire [0:0]adc_clk;
@@ -112,6 +142,16 @@ module System_wrapper
         .FIXED_IO_ps_clk(FIXED_IO_ps_clk),
         .FIXED_IO_ps_porb(FIXED_IO_ps_porb),
         .FIXED_IO_ps_srstb(FIXED_IO_ps_srstb),
+        .MDIO_PHY_0_mdc(MDIO_PHY_0_mdc),
+        .MDIO_PHY_0_mdio_i(MDIO_PHY_0_mdio_i),
+        .MDIO_PHY_0_mdio_o(MDIO_PHY_0_mdio_o),
+        .MDIO_PHY_0_mdio_t(MDIO_PHY_0_mdio_t),
+        .RGMII_0_rd(RGMII_0_rd),
+        .RGMII_0_rx_ctl(RGMII_0_rx_ctl),
+        .RGMII_0_rxc(RGMII_0_rxc),
+        .RGMII_0_td(RGMII_0_td),
+        .RGMII_0_tx_ctl(RGMII_0_tx_ctl),
+        .RGMII_0_txc(RGMII_0_txc),
         .UART_0_0_rxd(UART_0_0_rxd),
         .UART_0_0_txd(UART_0_0_txd),
         .adc_clk(adc_clk),

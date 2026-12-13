@@ -1,10 +1,10 @@
 -- Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2018.3 (win64) Build 2405991 Thu Dec  6 23:38:27 MST 2018
--- Date        : Tue Aug 19 20:18:22 2025
+-- Date        : Sun Dec 13 18:34:51 2026
 -- Host        : LAPTOP-85RG0KL6 running 64-bit major release  (build 9200)
 -- Command     : write_vhdl -force -mode synth_stub
---               d:/Xilinx/projects/axi_2_dma/AXI_DMA/AXI_DMA.srcs/sources_1/bd/System/ip/System_util_vector_logic_2_1/System_util_vector_logic_2_1_stub.vhdl
+--               D:/daq/_eth/AXI_DMA.srcs/sources_1/bd/System/ip/System_util_vector_logic_2_1/System_util_vector_logic_2_1_stub.vhdl
 -- Design      : System_util_vector_logic_2_1
 -- Purpose     : Stub declaration of top-level module interface
 -- Device      : xc7z020clg484-1

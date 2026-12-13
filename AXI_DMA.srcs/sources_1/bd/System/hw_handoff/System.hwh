@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
-<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Tue Sep  2 00:42:28 2025" VIVADOVERSION="2018.3">
+<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Sun Dec 13 18:26:40 2026" VIVADOVERSION="2018.3">
 
   <SYSTEMINFO ARCH="zynq" DEVICE="7z020" NAME="System" PACKAGE="clg484" SPEEDGRADE="-1"/>
 
   <EXTERNALPORTS>
     <PORT DIR="I" LEFT="15" NAME="din_0" RIGHT="0" SIGIS="undef" SIGNAME="External_Ports_din_0">
       <CONNECTIONS>
-        <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="din"/>
+        <CONNECTION INSTANCE="Input_FIFO_packer" PORT="adc"/>
         <CONNECTION INSTANCE="Controller_ila_0" PORT="probe3"/>
         <CONNECTION INSTANCE="Controller_trigger_unit_0" PORT="adc"/>
       </CONNECTIONS>
@@ -21,6 +21,96 @@
         <CONNECTION INSTANCE="Controller_util_vector_logic_2" PORT="Op2"/>
         <CONNECTION INSTANCE="Controller_ila_0" PORT="probe2"/>
         <CONNECTION INSTANCE="Controller_trigger_unit_0" PORT="hardtrigger"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="O" LEFT="3" NAME="RGMII_0_td" RIGHT="0" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_rgmii_txd">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="rgmii_txd"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="O" NAME="RGMII_0_txc" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_rgmii_txc">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="rgmii_txc"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="O" NAME="RGMII_0_tx_ctl" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_rgmii_tx_ctl">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="rgmii_tx_ctl"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="I" LEFT="3" NAME="RGMII_0_rd" RIGHT="0" SIGIS="undef" SIGNAME="External_Ports_RGMII_0_rd">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="rgmii_rxd"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="I" NAME="RGMII_0_rxc" SIGIS="undef" SIGNAME="External_Ports_RGMII_0_rxc">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="rgmii_rxc"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="I" NAME="RGMII_0_rx_ctl" SIGIS="undef" SIGNAME="External_Ports_RGMII_0_rx_ctl">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="rgmii_rx_ctl"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="O" NAME="MDIO_PHY_0_mdc" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_mdio_phy_mdc">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_phy_mdc"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="O" NAME="MDIO_PHY_0_mdio_o" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_mdio_phy_o">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_phy_o"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="O" NAME="MDIO_PHY_0_mdio_t" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_mdio_phy_t">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_phy_t"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="I" NAME="MDIO_PHY_0_mdio_i" SIGIS="undef" SIGNAME="External_Ports_MDIO_PHY_0_mdio_i">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_phy_i"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="O" NAME="UART_0_0_txd" SIGIS="undef" SIGNAME="Controller_processing_system7_0_UART0_TX">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="UART0_TX"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="I" NAME="UART_0_0_rxd" SIGIS="undef" SIGNAME="Controller_processing_system7_0_UART0_RX">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="UART0_RX"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="IO" LEFT="53" NAME="FIXED_IO_mio" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_MIO">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="MIO"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="IO" NAME="FIXED_IO_ddr_vrn" SIGIS="undef" SIGNAME="Controller_processing_system7_0_DDR_VRN">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="DDR_VRN"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="IO" NAME="FIXED_IO_ddr_vrp" SIGIS="undef" SIGNAME="Controller_processing_system7_0_DDR_VRP">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="DDR_VRP"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="IO" NAME="FIXED_IO_ps_srstb" SIGIS="undef" SIGNAME="Controller_processing_system7_0_PS_SRSTB">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="PS_SRSTB"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="IO" NAME="FIXED_IO_ps_clk" SIGIS="undef" SIGNAME="Controller_processing_system7_0_PS_CLK">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="PS_CLK"/>
+      </CONNECTIONS>
+    </PORT>
+    <PORT DIR="IO" NAME="FIXED_IO_ps_porb" SIGIS="undef" SIGNAME="Controller_processing_system7_0_PS_PORB">
+      <CONNECTIONS>
+        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="PS_PORB"/>
       </CONNECTIONS>
     </PORT>
     <PORT DIR="IO" NAME="DDR_cas_n" SIGIS="undef" SIGNAME="Controller_processing_system7_0_DDR_CAS_n">
@@ -96,46 +186,6 @@
     <PORT DIR="IO" LEFT="3" NAME="DDR_dqs_p" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_DDR_DQS">
       <CONNECTIONS>
         <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="DDR_DQS"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="O" NAME="UART_0_0_txd" SIGIS="undef" SIGNAME="Controller_processing_system7_0_UART0_TX">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="UART0_TX"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="I" NAME="UART_0_0_rxd" SIGIS="undef" SIGNAME="Controller_processing_system7_0_UART0_RX">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="UART0_RX"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="IO" LEFT="53" NAME="FIXED_IO_mio" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_MIO">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="MIO"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="IO" NAME="FIXED_IO_ddr_vrn" SIGIS="undef" SIGNAME="Controller_processing_system7_0_DDR_VRN">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="DDR_VRN"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="IO" NAME="FIXED_IO_ddr_vrp" SIGIS="undef" SIGNAME="Controller_processing_system7_0_DDR_VRP">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="DDR_VRP"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="IO" NAME="FIXED_IO_ps_srstb" SIGIS="undef" SIGNAME="Controller_processing_system7_0_PS_SRSTB">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="PS_SRSTB"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="IO" NAME="FIXED_IO_ps_clk" SIGIS="undef" SIGNAME="Controller_processing_system7_0_PS_CLK">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="PS_CLK"/>
-      </CONNECTIONS>
-    </PORT>
-    <PORT DIR="IO" NAME="FIXED_IO_ps_porb" SIGIS="undef" SIGNAME="Controller_processing_system7_0_PS_PORB">
-      <CONNECTIONS>
-        <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="PS_PORB"/>
       </CONNECTIONS>
     </PORT>
   </EXTERNALPORTS>
@@ -870,6 +920,7 @@
           <CONNECTIONS>
             <CONNECTION INSTANCE="External_Ports" PORT="adc_clk"/>
             <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="wr_clk"/>
+            <CONNECTION INSTANCE="Input_FIFO_packer" PORT="adc_clk"/>
             <CONNECTION INSTANCE="Controller_trigger_unit_0" PORT="clk"/>
           </CONNECTIONS>
         </PORT>
@@ -999,6 +1050,8 @@
         <PORT DIR="O" LEFT="0" NAME="Dout" RIGHT="0" SIGIS="undef" SIGNAME="Controller_gpio1_Dout">
           <CONNECTIONS>
             <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="rst"/>
+            <CONNECTION INSTANCE="Input_FIFO_packer" PORT="reset"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="reset"/>
           </CONNECTIONS>
         </PORT>
       </PORTS>
@@ -3100,46 +3153,46 @@
         <PARAMETER NAME="C_PROBE1_MU_CNT" VALUE="2"/>
         <PARAMETER NAME="C_PROBE2_MU_CNT" VALUE="2"/>
         <PARAMETER NAME="C_PROBE3_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE4_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE5_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE6_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE7_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE8_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE9_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE10_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE11_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE12_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE13_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE14_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE15_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE16_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE17_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE18_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE19_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE20_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE21_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE22_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE23_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE24_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE25_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE26_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE27_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE28_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE29_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE30_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE31_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE32_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE33_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE34_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE35_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE36_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE37_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE38_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE39_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE40_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE41_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE42_MU_CNT" VALUE="2"/>
-        <PARAMETER NAME="C_PROBE43_MU_CNT" VALUE="2"/>
+        <PARAMETER NAME="C_PROBE4_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE5_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE6_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE7_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE8_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE9_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE10_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE11_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE12_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE13_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE14_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE15_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE16_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE17_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE18_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE19_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE20_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE21_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE22_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE23_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE24_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE25_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE26_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE27_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE28_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE29_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE30_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE31_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE32_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE33_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE34_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE35_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE36_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE37_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE38_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE39_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE40_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE41_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE42_MU_CNT" VALUE="1"/>
+        <PARAMETER NAME="C_PROBE43_MU_CNT" VALUE="1"/>
         <PARAMETER NAME="C_PROBE44_MU_CNT" VALUE="1"/>
         <PARAMETER NAME="C_PROBE45_MU_CNT" VALUE="1"/>
         <PARAMETER NAME="C_PROBE46_MU_CNT" VALUE="1"/>
@@ -4133,7 +4186,7 @@
         <PARAMETER NAME="C_CLKFBOUT_MULT_F" VALUE="10"/>
         <PARAMETER NAME="C_DIVCLK_DIVIDE" VALUE="3"/>
         <PARAMETER NAME="C_CLKOUT0_DIVIDE_F" VALUE="10"/>
-        <PARAMETER NAME="Component_Name" VALUE="System_ila_0_1"/>
+        <PARAMETER NAME="Component_Name" VALUE="System_ila_0_0"/>
         <PARAMETER NAME="EN_BRAM_DRC" VALUE="TRUE"/>
         <PARAMETER NAME="ALL_PROBE_SAME_MU" VALUE="TRUE"/>
         <PARAMETER NAME="ALL_PROBE_SAME_MU_CNT" VALUE="2"/>
@@ -4178,7 +4231,7 @@
       </DOCUMENTS>
       <PARAMETERS>
         <PARAMETER NAME="C_EN_EMIO_PJTAG" VALUE="0"/>
-        <PARAMETER NAME="C_EN_EMIO_ENET0" VALUE="0"/>
+        <PARAMETER NAME="C_EN_EMIO_ENET0" VALUE="1"/>
         <PARAMETER NAME="C_EN_EMIO_ENET1" VALUE="0"/>
         <PARAMETER NAME="C_EN_EMIO_TRACE" VALUE="0"/>
         <PARAMETER NAME="C_INCLUDE_TRACE_BUFFER" VALUE="0"/>
@@ -4364,14 +4417,14 @@
         <PARAMETER NAME="PCW_TPIU_PERIPHERAL_FREQMHZ" VALUE="200"/>
         <PARAMETER NAME="PCW_FPGA0_PERIPHERAL_FREQMHZ" VALUE="100"/>
         <PARAMETER NAME="PCW_FPGA1_PERIPHERAL_FREQMHZ" VALUE="50"/>
-        <PARAMETER NAME="PCW_FPGA2_PERIPHERAL_FREQMHZ" VALUE="50"/>
+        <PARAMETER NAME="PCW_FPGA2_PERIPHERAL_FREQMHZ" VALUE="200"/>
         <PARAMETER NAME="PCW_FPGA3_PERIPHERAL_FREQMHZ" VALUE="50"/>
         <PARAMETER NAME="PCW_ACT_APU_PERIPHERAL_FREQMHZ" VALUE="666.666687"/>
         <PARAMETER NAME="PCW_UIPARAM_ACT_DDR_FREQ_MHZ" VALUE="533.333374"/>
         <PARAMETER NAME="PCW_ACT_DCI_PERIPHERAL_FREQMHZ" VALUE="10.158730"/>
         <PARAMETER NAME="PCW_ACT_QSPI_PERIPHERAL_FREQMHZ" VALUE="200.000000"/>
         <PARAMETER NAME="PCW_ACT_SMC_PERIPHERAL_FREQMHZ" VALUE="10.000000"/>
-        <PARAMETER NAME="PCW_ACT_ENET0_PERIPHERAL_FREQMHZ" VALUE="10.000000"/>
+        <PARAMETER NAME="PCW_ACT_ENET0_PERIPHERAL_FREQMHZ" VALUE="125.000000"/>
         <PARAMETER NAME="PCW_ACT_ENET1_PERIPHERAL_FREQMHZ" VALUE="10.000000"/>
         <PARAMETER NAME="PCW_ACT_USB0_PERIPHERAL_FREQMHZ" VALUE="60"/>
         <PARAMETER NAME="PCW_ACT_USB1_PERIPHERAL_FREQMHZ" VALUE="60"/>
@@ -4388,7 +4441,7 @@
         <PARAMETER NAME="PCW_ACT_TPIU_PERIPHERAL_FREQMHZ" VALUE="200.000000"/>
         <PARAMETER NAME="PCW_ACT_FPGA0_PERIPHERAL_FREQMHZ" VALUE="100.000000"/>
         <PARAMETER NAME="PCW_ACT_FPGA1_PERIPHERAL_FREQMHZ" VALUE="50.000000"/>
-        <PARAMETER NAME="PCW_ACT_FPGA2_PERIPHERAL_FREQMHZ" VALUE="10.000000"/>
+        <PARAMETER NAME="PCW_ACT_FPGA2_PERIPHERAL_FREQMHZ" VALUE="200.000000"/>
         <PARAMETER NAME="PCW_ACT_FPGA3_PERIPHERAL_FREQMHZ" VALUE="10.000000"/>
         <PARAMETER NAME="PCW_ACT_TTC0_CLK0_PERIPHERAL_FREQMHZ" VALUE="111.111115"/>
         <PARAMETER NAME="PCW_ACT_TTC0_CLK1_PERIPHERAL_FREQMHZ" VALUE="111.111115"/>
@@ -4398,7 +4451,7 @@
         <PARAMETER NAME="PCW_ACT_TTC1_CLK2_PERIPHERAL_FREQMHZ" VALUE="111.111115"/>
         <PARAMETER NAME="PCW_CLK0_FREQ" VALUE="100000000"/>
         <PARAMETER NAME="PCW_CLK1_FREQ" VALUE="50000000"/>
-        <PARAMETER NAME="PCW_CLK2_FREQ" VALUE="10000000"/>
+        <PARAMETER NAME="PCW_CLK2_FREQ" VALUE="200000000"/>
         <PARAMETER NAME="PCW_CLK3_FREQ" VALUE="10000000"/>
         <PARAMETER NAME="PCW_OVERRIDE_BASIC_CLOCK" VALUE="0"/>
         <PARAMETER NAME="PCW_CPU_PERIPHERAL_DIVISOR0" VALUE="2"/>
@@ -4412,11 +4465,11 @@
         <PARAMETER NAME="PCW_CAN_PERIPHERAL_DIVISOR1" VALUE="1"/>
         <PARAMETER NAME="PCW_FCLK0_PERIPHERAL_DIVISOR0" VALUE="4"/>
         <PARAMETER NAME="PCW_FCLK1_PERIPHERAL_DIVISOR0" VALUE="8"/>
-        <PARAMETER NAME="PCW_FCLK2_PERIPHERAL_DIVISOR0" VALUE="1"/>
+        <PARAMETER NAME="PCW_FCLK2_PERIPHERAL_DIVISOR0" VALUE="4"/>
         <PARAMETER NAME="PCW_FCLK3_PERIPHERAL_DIVISOR0" VALUE="1"/>
         <PARAMETER NAME="PCW_FCLK0_PERIPHERAL_DIVISOR1" VALUE="4"/>
         <PARAMETER NAME="PCW_FCLK1_PERIPHERAL_DIVISOR1" VALUE="4"/>
-        <PARAMETER NAME="PCW_FCLK2_PERIPHERAL_DIVISOR1" VALUE="1"/>
+        <PARAMETER NAME="PCW_FCLK2_PERIPHERAL_DIVISOR1" VALUE="2"/>
         <PARAMETER NAME="PCW_FCLK3_PERIPHERAL_DIVISOR1" VALUE="1"/>
         <PARAMETER NAME="PCW_ENET0_PERIPHERAL_DIVISOR0" VALUE="1"/>
         <PARAMETER NAME="PCW_ENET1_PERIPHERAL_DIVISOR0" VALUE="1"/>
@@ -4446,7 +4499,7 @@
         <PARAMETER NAME="PCW_UART_PERIPHERAL_VALID" VALUE="1"/>
         <PARAMETER NAME="PCW_EN_EMIO_CAN0" VALUE="0"/>
         <PARAMETER NAME="PCW_EN_EMIO_CAN1" VALUE="0"/>
-        <PARAMETER NAME="PCW_EN_EMIO_ENET0" VALUE="0"/>
+        <PARAMETER NAME="PCW_EN_EMIO_ENET0" VALUE="1"/>
         <PARAMETER NAME="PCW_EN_EMIO_ENET1" VALUE="0"/>
         <PARAMETER NAME="PCW_EN_PTP_ENET0" VALUE="0"/>
         <PARAMETER NAME="PCW_EN_PTP_ENET1" VALUE="0"/>
@@ -4557,7 +4610,7 @@
         <PARAMETER NAME="PCW_EN_QSPI" VALUE="1"/>
         <PARAMETER NAME="PCW_EN_CAN0" VALUE="0"/>
         <PARAMETER NAME="PCW_EN_CAN1" VALUE="0"/>
-        <PARAMETER NAME="PCW_EN_ENET0" VALUE="0"/>
+        <PARAMETER NAME="PCW_EN_ENET0" VALUE="1"/>
         <PARAMETER NAME="PCW_EN_ENET1" VALUE="0"/>
         <PARAMETER NAME="PCW_EN_GPIO" VALUE="0"/>
         <PARAMETER NAME="PCW_EN_I2C0" VALUE="0"/>
@@ -4583,7 +4636,7 @@
         <PARAMETER NAME="PCW_MIO_PRIMITIVE" VALUE="54"/>
         <PARAMETER NAME="PCW_EN_CLK0_PORT" VALUE="1"/>
         <PARAMETER NAME="PCW_EN_CLK1_PORT" VALUE="1"/>
-        <PARAMETER NAME="PCW_EN_CLK2_PORT" VALUE="0"/>
+        <PARAMETER NAME="PCW_EN_CLK2_PORT" VALUE="1"/>
         <PARAMETER NAME="PCW_EN_CLK3_PORT" VALUE="0"/>
         <PARAMETER NAME="PCW_EN_RST0_PORT" VALUE="1"/>
         <PARAMETER NAME="PCW_EN_RST1_PORT" VALUE="0"/>
@@ -4697,10 +4750,10 @@
         <PARAMETER NAME="PCW_QSPI_GRP_FBCLK_ENABLE" VALUE="1"/>
         <PARAMETER NAME="PCW_QSPI_GRP_FBCLK_IO" VALUE="MIO 8"/>
         <PARAMETER NAME="PCW_QSPI_INTERNAL_HIGHADDRESS" VALUE="0xFCFFFFFF"/>
-        <PARAMETER NAME="PCW_ENET0_PERIPHERAL_ENABLE" VALUE="0"/>
-        <PARAMETER NAME="PCW_ENET0_ENET0_IO" VALUE="&lt;Select>"/>
-        <PARAMETER NAME="PCW_ENET0_GRP_MDIO_ENABLE" VALUE="0"/>
-        <PARAMETER NAME="PCW_ENET0_GRP_MDIO_IO" VALUE="&lt;Select>"/>
+        <PARAMETER NAME="PCW_ENET0_PERIPHERAL_ENABLE" VALUE="1"/>
+        <PARAMETER NAME="PCW_ENET0_ENET0_IO" VALUE="EMIO"/>
+        <PARAMETER NAME="PCW_ENET0_GRP_MDIO_ENABLE" VALUE="1"/>
+        <PARAMETER NAME="PCW_ENET0_GRP_MDIO_IO" VALUE="EMIO"/>
         <PARAMETER NAME="PCW_ENET_RESET_ENABLE" VALUE="0"/>
         <PARAMETER NAME="PCW_ENET_RESET_SELECT" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_ENET0_RESET_ENABLE" VALUE="0"/>
@@ -4824,7 +4877,7 @@
         <PARAMETER NAME="PCW_FCLK1_PERIPHERAL_CLKSRC" VALUE="IO PLL"/>
         <PARAMETER NAME="PCW_FCLK2_PERIPHERAL_CLKSRC" VALUE="IO PLL"/>
         <PARAMETER NAME="PCW_FCLK3_PERIPHERAL_CLKSRC" VALUE="IO PLL"/>
-        <PARAMETER NAME="PCW_ENET0_PERIPHERAL_CLKSRC" VALUE="IO PLL"/>
+        <PARAMETER NAME="PCW_ENET0_PERIPHERAL_CLKSRC" VALUE="External"/>
         <PARAMETER NAME="PCW_ENET1_PERIPHERAL_CLKSRC" VALUE="IO PLL"/>
         <PARAMETER NAME="PCW_CAN0_PERIPHERAL_CLKSRC" VALUE="External"/>
         <PARAMETER NAME="PCW_CAN1_PERIPHERAL_CLKSRC" VALUE="External"/>
@@ -5033,14 +5086,14 @@
         <PARAMETER NAME="PCW_MIO_47_IOTYPE" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_MIO_47_DIRECTION" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_MIO_47_SLEW" VALUE="&lt;Select>"/>
-        <PARAMETER NAME="PCW_MIO_48_PULLUP" VALUE="enabled"/>
+        <PARAMETER NAME="PCW_MIO_48_PULLUP" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_MIO_48_IOTYPE" VALUE="&lt;Select>"/>
-        <PARAMETER NAME="PCW_MIO_48_DIRECTION" VALUE="out"/>
-        <PARAMETER NAME="PCW_MIO_48_SLEW" VALUE="slow"/>
-        <PARAMETER NAME="PCW_MIO_49_PULLUP" VALUE="enabled"/>
+        <PARAMETER NAME="PCW_MIO_48_DIRECTION" VALUE="&lt;Select>"/>
+        <PARAMETER NAME="PCW_MIO_48_SLEW" VALUE="&lt;Select>"/>
+        <PARAMETER NAME="PCW_MIO_49_PULLUP" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_MIO_49_IOTYPE" VALUE="&lt;Select>"/>
-        <PARAMETER NAME="PCW_MIO_49_DIRECTION" VALUE="in"/>
-        <PARAMETER NAME="PCW_MIO_49_SLEW" VALUE="slow"/>
+        <PARAMETER NAME="PCW_MIO_49_DIRECTION" VALUE="&lt;Select>"/>
+        <PARAMETER NAME="PCW_MIO_49_SLEW" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_MIO_50_PULLUP" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_MIO_50_IOTYPE" VALUE="&lt;Select>"/>
         <PARAMETER NAME="PCW_MIO_50_DIRECTION" VALUE="&lt;Select>"/>
@@ -5064,7 +5117,7 @@
         <PARAMETER NAME="PCW_PS7_SI_REV" VALUE="PRODUCTION"/>
         <PARAMETER NAME="PCW_FPGA_FCLK0_ENABLE" VALUE="1"/>
         <PARAMETER NAME="PCW_FPGA_FCLK1_ENABLE" VALUE="1"/>
-        <PARAMETER NAME="PCW_FPGA_FCLK2_ENABLE" VALUE="0"/>
+        <PARAMETER NAME="PCW_FPGA_FCLK2_ENABLE" VALUE="1"/>
         <PARAMETER NAME="PCW_FPGA_FCLK3_ENABLE" VALUE="0"/>
         <PARAMETER NAME="PCW_NOR_SRAM_CS0_T_TR" VALUE="1"/>
         <PARAMETER NAME="PCW_NOR_SRAM_CS0_T_PC" VALUE="1"/>
@@ -5116,6 +5169,77 @@
         <PARAMETER NAME="C_HIGHADDR" VALUE="0x1FFFFFFF"/>
       </PARAMETERS>
       <PORTS>
+        <PORT DIR="O" LEFT="0" NAME="ENET0_GMII_TX_EN" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_GMII_TX_EN">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_tx_en"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="0" NAME="ENET0_GMII_TX_ER" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_GMII_TX_ER">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_tx_er"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="ENET0_MDIO_MDC" SIGIS="clk" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_MDC">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_gem_mdc"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="ENET0_MDIO_O" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_O">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_gem_o"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="ENET0_MDIO_T" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_T">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_gem_t"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="7" NAME="ENET0_GMII_TXD" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_GMII_TXD">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_txd"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_GMII_COL" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_col">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_col"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_GMII_CRS" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_crs">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_crs"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_GMII_RX_CLK" SIGIS="clk" SIGNAME="eth_gmii_to_rgmii_0_gmii_rx_clk">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_rx_clk"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_GMII_RX_DV" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_rx_dv">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_rx_dv"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_GMII_RX_ER" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_rx_er">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_rx_er"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_GMII_TX_CLK" SIGIS="clk" SIGNAME="eth_gmii_to_rgmii_0_gmii_tx_clk">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_tx_clk"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_MDIO_I" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_I">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="mdio_gem_i"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ENET0_EXT_INTIN" SENSITIVITY="LEVEL_HIGH" SIGIS="INTERRUPT"/>
+        <PORT DIR="I" LEFT="7" NAME="ENET0_GMII_RXD" RIGHT="0" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_rxd">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="gmii_rxd"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="I" LEFT="32" NAME="GPIO_I" RIGHT="0" SIGIS="undef"/>
         <PORT DIR="O" LEFT="32" NAME="GPIO_O" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_GPIO_O">
           <CONNECTIONS>
@@ -5461,6 +5585,7 @@
             <CONNECTION INSTANCE="DMA_axi_smc" PORT="aclk"/>
             <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axi_lite_aclk"/>
             <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="rd_clk"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="rd_clk"/>
             <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_aclk"/>
             <CONNECTION INSTANCE="Controller_ila_0" PORT="clk"/>
             <CONNECTION INSTANCE="Controller_rst_ps7_0_100M" PORT="slowest_sync_clk"/>
@@ -5477,9 +5602,16 @@
             <CONNECTION INSTANCE="Clock_Module_util_ds_buf_0" PORT="BUFG_I"/>
           </CONNECTIONS>
         </PORT>
+        <PORT CLKFREQUENCY="200000000" DIR="O" NAME="FCLK_CLK2" SIGIS="clk" SIGNAME="Controller_processing_system7_0_FCLK_CLK2">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="clkin"/>
+            <CONNECTION INSTANCE="eth_rst_200m" PORT="slowest_sync_clk"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="O" NAME="FCLK_RESET0_N" SIGIS="rst" SIGNAME="Controller_processing_system7_0_FCLK_RESET0_N">
           <CONNECTIONS>
             <CONNECTION INSTANCE="Controller_rst_ps7_0_100M" PORT="ext_reset_in"/>
+            <CONNECTION INSTANCE="eth_rst_200m" PORT="ext_reset_in"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="IO" LEFT="53" NAME="MIO" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_MIO">
@@ -5589,6 +5721,29 @@
         </PORT>
       </PORTS>
       <BUSINTERFACES>
+        <BUSINTERFACE BUSNAME="__NOC__" NAME="GMII_ETHERNET_0" TYPE="INITIATOR" VLNV="xilinx.com:interface:gmii:1.0">
+          <PORTMAPS>
+            <PORTMAP LOGICAL="TX_EN" PHYSICAL="ENET0_GMII_TX_EN"/>
+            <PORTMAP LOGICAL="TX_ER" PHYSICAL="ENET0_GMII_TX_ER"/>
+            <PORTMAP LOGICAL="TXD" PHYSICAL="ENET0_GMII_TXD"/>
+            <PORTMAP LOGICAL="COL" PHYSICAL="ENET0_GMII_COL"/>
+            <PORTMAP LOGICAL="CRS" PHYSICAL="ENET0_GMII_CRS"/>
+            <PORTMAP LOGICAL="RX_CLK" PHYSICAL="ENET0_GMII_RX_CLK"/>
+            <PORTMAP LOGICAL="RX_DV" PHYSICAL="ENET0_GMII_RX_DV"/>
+            <PORTMAP LOGICAL="RX_ER" PHYSICAL="ENET0_GMII_RX_ER"/>
+            <PORTMAP LOGICAL="TX_CLK" PHYSICAL="ENET0_GMII_TX_CLK"/>
+            <PORTMAP LOGICAL="RXD" PHYSICAL="ENET0_GMII_RXD"/>
+          </PORTMAPS>
+        </BUSINTERFACE>
+        <BUSINTERFACE BUSNAME="Controller_processing_system7_0_MDIO_ETHERNET_0" NAME="MDIO_ETHERNET_0" TYPE="INITIATOR" VLNV="xilinx.com:interface:mdio:1.0">
+          <PARAMETER NAME="CAN_DEBUG" VALUE="false"/>
+          <PORTMAPS>
+            <PORTMAP LOGICAL="MDC" PHYSICAL="ENET0_MDIO_MDC"/>
+            <PORTMAP LOGICAL="MDIO_O" PHYSICAL="ENET0_MDIO_O"/>
+            <PORTMAP LOGICAL="MDIO_T" PHYSICAL="ENET0_MDIO_T"/>
+            <PORTMAP LOGICAL="MDIO_I" PHYSICAL="ENET0_MDIO_I"/>
+          </PORTMAPS>
+        </BUSINTERFACE>
         <BUSINTERFACE BUSNAME="__NOC__" NAME="GPIO_0" TYPE="INITIATOR" VLNV="xilinx.com:interface:gpio:1.0">
           <PORTMAPS>
             <PORTMAP LOGICAL="TRI_I" PHYSICAL="GPIO_I"/>
@@ -5810,6 +5965,7 @@
       <PERIPHERALS>
         <PERIPHERAL INSTANCE="DMA_axi_dma_0"/>
         <PERIPHERAL INSTANCE="Clock_Module_clk_wiz_0"/>
+        <PERIPHERAL INSTANCE="eth_gmii_to_rgmii_0"/>
       </PERIPHERALS>
     </MODULE>
     <MODULE COREREVISION="19" FULLNAME="/Controller/ps7_0_axi_periph" HWVERSION="2.1" INSTANCE="Controller_ps7_0_axi_periph" IPTYPE="BUS" IS_ENABLE="1" MODCLASS="BUS" MODTYPE="axi_interconnect" VLNV="xilinx.com:ip:axi_interconnect:2.1">
@@ -6175,6 +6331,93 @@
             <CONNECTION INSTANCE="Controller_rst_ps7_0_100M" PORT="peripheral_aresetn"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="O" LEFT="31" NAME="M01_AXI_awaddr" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_awaddr">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_awaddr"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="M01_AXI_awprot" SIGIS="undef"/>
+        <PORT DIR="O" LEFT="0" NAME="M01_AXI_awvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_awvalid">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_awvalid"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="0" NAME="M01_AXI_awready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_awready">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_awready"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="31" NAME="M01_AXI_wdata" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wdata">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wdata"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="3" NAME="M01_AXI_wstrb" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wstrb">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wstrb"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="0" NAME="M01_AXI_wvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wvalid">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wvalid"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="0" NAME="M01_AXI_wready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wready">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wready"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="1" NAME="M01_AXI_bresp" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_bresp">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_bresp"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="0" NAME="M01_AXI_bvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_bvalid">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_bvalid"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="0" NAME="M01_AXI_bready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_bready">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_bready"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="31" NAME="M01_AXI_araddr" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_araddr">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_araddr"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="M01_AXI_arprot" SIGIS="undef"/>
+        <PORT DIR="O" LEFT="0" NAME="M01_AXI_arvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_arvalid">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_arvalid"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="0" NAME="M01_AXI_arready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_arready">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_arready"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="31" NAME="M01_AXI_rdata" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rdata">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rdata"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="1" NAME="M01_AXI_rresp" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rresp">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rresp"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="0" NAME="M01_AXI_rvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rvalid">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rvalid"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="0" NAME="M01_AXI_rready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rready">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rready"/>
+          </CONNECTIONS>
+        </PORT>
         <PORT DIR="I" LEFT="11" NAME="S00_AXI_awid" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_M_AXI_GP0_AWID">
           <CONNECTIONS>
             <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="M_AXI_GP0_AWID"/>
@@ -6448,93 +6691,6 @@
             <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axi_lite_rready"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="O" LEFT="31" NAME="M01_AXI_awaddr" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_awaddr">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_awaddr"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" NAME="M01_AXI_awprot" SIGIS="undef"/>
-        <PORT DIR="O" LEFT="0" NAME="M01_AXI_awvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_awvalid">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_awvalid"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="0" NAME="M01_AXI_awready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_awready">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_awready"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" LEFT="31" NAME="M01_AXI_wdata" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wdata">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wdata"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" LEFT="3" NAME="M01_AXI_wstrb" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wstrb">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wstrb"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" LEFT="0" NAME="M01_AXI_wvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wvalid">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wvalid"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="0" NAME="M01_AXI_wready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_wready">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_wready"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="1" NAME="M01_AXI_bresp" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_bresp">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_bresp"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="0" NAME="M01_AXI_bvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_bvalid">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_bvalid"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" LEFT="0" NAME="M01_AXI_bready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_bready">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_bready"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" LEFT="31" NAME="M01_AXI_araddr" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_araddr">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_araddr"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" NAME="M01_AXI_arprot" SIGIS="undef"/>
-        <PORT DIR="O" LEFT="0" NAME="M01_AXI_arvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_arvalid">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_arvalid"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="0" NAME="M01_AXI_arready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_arready">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_arready"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="31" NAME="M01_AXI_rdata" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rdata">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rdata"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="1" NAME="M01_AXI_rresp" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rresp">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rresp"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="I" LEFT="0" NAME="M01_AXI_rvalid" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rvalid">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rvalid"/>
-          </CONNECTIONS>
-        </PORT>
-        <PORT DIR="O" LEFT="0" NAME="M01_AXI_rready" RIGHT="0" SIGIS="undef" SIGNAME="Clock_Module_clk_wiz_0_s_axi_rready">
-          <CONNECTIONS>
-            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="s_axi_rready"/>
-          </CONNECTIONS>
-        </PORT>
       </PORTS>
       <BUSINTERFACES>
         <BUSINTERFACE BUSNAME="Controller_processing_system7_0_M_AXI_GP0" DATAWIDTH="32" NAME="S00_AXI" TYPE="SLAVE" VLNV="xilinx.com:interface:aximm:1.0">
@@ -6746,7 +6902,8 @@
         </PORT>
         <PORT DIR="O" LEFT="0" NAME="Res" RIGHT="0" SIGIS="undef" SIGNAME="Controller_util_vector_logic_2_Res">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="wr_en"/>
+            <CONNECTION INSTANCE="Input_FIFO_packer" PORT="enable"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="wr_en_adc"/>
           </CONNECTIONS>
         </PORT>
       </PORTS>
@@ -7812,9 +7969,9 @@
           </CONNECTIONS>
         </PORT>
         <PORT DIR="O" NAME="s2mm_prmry_reset_out_n" SIGIS="rst"/>
-        <PORT DIR="I" LEFT="31" NAME="s_axis_s2mm_tdata" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_fifo_generator_0_dout">
+        <PORT DIR="I" LEFT="31" NAME="s_axis_s2mm_tdata" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_drain_tdata">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="dout"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="tdata"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="I" LEFT="3" NAME="s_axis_s2mm_tkeep" RIGHT="0" SIGIS="undef" SIGNAME="DMA_xlconstant_1_dout">
@@ -7822,14 +7979,14 @@
             <CONNECTION INSTANCE="DMA_xlconstant_1" PORT="dout"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="I" NAME="s_axis_s2mm_tvalid" SIGIS="undef" SIGNAME="Input_FIFO_util_vector_logic_0_Res">
+        <PORT DIR="I" NAME="s_axis_s2mm_tvalid" SIGIS="undef" SIGNAME="Input_FIFO_drain_tvalid">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_util_vector_logic_0" PORT="Res"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="tvalid"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="O" NAME="s_axis_s2mm_tready" SIGIS="undef" SIGNAME="DMA_axi_dma_0_s_axis_s2mm_tready">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_util_vector_logic_1" PORT="Op1"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="tready"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="I" NAME="s_axis_s2mm_tlast" SIGIS="undef"/>
@@ -8485,6 +8642,85 @@
       </PORTS>
       <BUSINTERFACES/>
     </MODULE>
+    <MODULE COREREVISION="1" FULLNAME="/Input_FIFO/drain" HWVERSION="1.0" INSTANCE="Input_FIFO_drain" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="fifo_drain" VLNV="xilinx.com:module_ref:fifo_drain:1.0">
+      <DOCUMENTS/>
+      <PARAMETERS>
+        <PARAMETER NAME="DW" VALUE="32"/>
+        <PARAMETER NAME="SETTLE" VALUE="16"/>
+        <PARAMETER NAME="Component_Name" VALUE="System_drain_0"/>
+        <PARAMETER NAME="EDK_IPTYPE" VALUE="PERIPHERAL"/>
+      </PARAMETERS>
+      <PORTS>
+        <PORT CLKFREQUENCY="100000000" DIR="I" NAME="rd_clk" SIGIS="clk" SIGNAME="Controller_processing_system7_0_FCLK_CLK0">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="FCLK_CLK0"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="reset" SIGIS="rst" SIGNAME="Controller_gpio1_Dout">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_gpio1" PORT="Dout"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="wr_en_adc" SIGIS="undef" SIGNAME="Controller_util_vector_logic_2_Res">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_util_vector_logic_2" PORT="Res"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="empty" SIGIS="undef" SIGNAME="Input_FIFO_fifo_generator_0_empty">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="empty"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="31" NAME="dout" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_fifo_generator_0_dout">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="dout"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="tready" SIGIS="undef" SIGNAME="DMA_axi_dma_0_s_axis_s2mm_tready">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axis_s2mm_tready"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="tvalid" SIGIS="undef" SIGNAME="Input_FIFO_drain_tvalid">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axis_s2mm_tvalid"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="31" NAME="tdata" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_drain_tdata">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axis_s2mm_tdata"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="rd_en" SIGIS="undef" SIGNAME="Input_FIFO_drain_rd_en">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="rd_en"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="draining" SIGIS="undef"/>
+      </PORTS>
+      <BUSINTERFACES>
+        <BUSINTERFACE BUSNAME="__NOC__" NAME="interface_axis" TYPE="INITIATOR" VLNV="xilinx.com:interface:axis:1.0">
+          <PARAMETER NAME="TDATA_NUM_BYTES" VALUE="4"/>
+          <PARAMETER NAME="TDEST_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="TID_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="TUSER_WIDTH" VALUE="0"/>
+          <PARAMETER NAME="HAS_TREADY" VALUE="1"/>
+          <PARAMETER NAME="HAS_TSTRB" VALUE="0"/>
+          <PARAMETER NAME="HAS_TKEEP" VALUE="0"/>
+          <PARAMETER NAME="HAS_TLAST" VALUE="0"/>
+          <PARAMETER NAME="FREQ_HZ" VALUE="100000000"/>
+          <PARAMETER NAME="PHASE" VALUE="0.000"/>
+          <PARAMETER NAME="CLK_DOMAIN"/>
+          <PARAMETER NAME="LAYERED_METADATA" VALUE="undef"/>
+          <PARAMETER NAME="INSERT_VIP" VALUE="0"/>
+          <PORTMAPS>
+            <PORTMAP LOGICAL="TDATA" PHYSICAL="tdata"/>
+            <PORTMAP LOGICAL="TVALID" PHYSICAL="tvalid"/>
+            <PORTMAP LOGICAL="TREADY" PHYSICAL="tready"/>
+          </PORTMAPS>
+        </BUSINTERFACE>
+      </BUSINTERFACES>
+    </MODULE>
     <MODULE COREREVISION="3" FULLNAME="/Input_FIFO/fifo_generator_0" HWVERSION="13.2" INSTANCE="Input_FIFO_fifo_generator_0" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="fifo_generator" VLNV="xilinx.com:ip:fifo_generator:13.2">
       <DOCUMENTS>
         <DOCUMENT SOURCE="http://www.xilinx.com/cgi-bin/docs/ipdoc?c=fifo_generator;v=v13_2;d=pg057-fifo-generator.pdf"/>
@@ -8495,7 +8731,7 @@
         <PARAMETER NAME="C_COUNT_TYPE" VALUE="0"/>
         <PARAMETER NAME="C_DATA_COUNT_WIDTH" VALUE="10"/>
         <PARAMETER NAME="C_DEFAULT_VALUE" VALUE="BlankString"/>
-        <PARAMETER NAME="C_DIN_WIDTH" VALUE="16"/>
+        <PARAMETER NAME="C_DIN_WIDTH" VALUE="32"/>
         <PARAMETER NAME="C_DOUT_RST_VAL" VALUE="0"/>
         <PARAMETER NAME="C_DOUT_WIDTH" VALUE="32"/>
         <PARAMETER NAME="C_ENABLE_RLOCS" VALUE="0"/>
@@ -8507,12 +8743,12 @@
         <PARAMETER NAME="C_HAS_DATA_COUNT" VALUE="0"/>
         <PARAMETER NAME="C_HAS_INT_CLK" VALUE="0"/>
         <PARAMETER NAME="C_HAS_MEMINIT_FILE" VALUE="0"/>
-        <PARAMETER NAME="C_HAS_OVERFLOW" VALUE="0"/>
+        <PARAMETER NAME="C_HAS_OVERFLOW" VALUE="1"/>
         <PARAMETER NAME="C_HAS_RD_DATA_COUNT" VALUE="0"/>
         <PARAMETER NAME="C_HAS_RD_RST" VALUE="0"/>
         <PARAMETER NAME="C_HAS_RST" VALUE="1"/>
         <PARAMETER NAME="C_HAS_SRST" VALUE="0"/>
-        <PARAMETER NAME="C_HAS_UNDERFLOW" VALUE="0"/>
+        <PARAMETER NAME="C_HAS_UNDERFLOW" VALUE="1"/>
         <PARAMETER NAME="C_HAS_VALID" VALUE="0"/>
         <PARAMETER NAME="C_HAS_WR_ACK" VALUE="0"/>
         <PARAMETER NAME="C_HAS_WR_DATA_COUNT" VALUE="0"/>
@@ -8523,19 +8759,19 @@
         <PARAMETER NAME="C_MIF_FILE_NAME" VALUE="BlankString"/>
         <PARAMETER NAME="C_OPTIMIZATION_MODE" VALUE="0"/>
         <PARAMETER NAME="C_OVERFLOW_LOW" VALUE="0"/>
-        <PARAMETER NAME="C_PRELOAD_LATENCY" VALUE="1"/>
-        <PARAMETER NAME="C_PRELOAD_REGS" VALUE="0"/>
-        <PARAMETER NAME="C_PRIM_FIFO_TYPE" VALUE="1kx18"/>
+        <PARAMETER NAME="C_PRELOAD_LATENCY" VALUE="0"/>
+        <PARAMETER NAME="C_PRELOAD_REGS" VALUE="1"/>
+        <PARAMETER NAME="C_PRIM_FIFO_TYPE" VALUE="1kx36"/>
         <PARAMETER NAME="C_PROG_EMPTY_THRESH_ASSERT_VAL" VALUE="50"/>
         <PARAMETER NAME="C_PROG_EMPTY_THRESH_NEGATE_VAL" VALUE="51"/>
         <PARAMETER NAME="C_PROG_EMPTY_TYPE" VALUE="1"/>
-        <PARAMETER NAME="C_PROG_FULL_THRESH_ASSERT_VAL" VALUE="1021"/>
-        <PARAMETER NAME="C_PROG_FULL_THRESH_NEGATE_VAL" VALUE="1020"/>
+        <PARAMETER NAME="C_PROG_FULL_THRESH_ASSERT_VAL" VALUE="1023"/>
+        <PARAMETER NAME="C_PROG_FULL_THRESH_NEGATE_VAL" VALUE="1022"/>
         <PARAMETER NAME="C_PROG_FULL_TYPE" VALUE="0"/>
-        <PARAMETER NAME="C_RD_DATA_COUNT_WIDTH" VALUE="9"/>
-        <PARAMETER NAME="C_RD_DEPTH" VALUE="512"/>
+        <PARAMETER NAME="C_RD_DATA_COUNT_WIDTH" VALUE="10"/>
+        <PARAMETER NAME="C_RD_DEPTH" VALUE="1024"/>
         <PARAMETER NAME="C_RD_FREQ" VALUE="1"/>
-        <PARAMETER NAME="C_RD_PNTR_WIDTH" VALUE="9"/>
+        <PARAMETER NAME="C_RD_PNTR_WIDTH" VALUE="10"/>
         <PARAMETER NAME="C_UNDERFLOW_LOW" VALUE="0"/>
         <PARAMETER NAME="C_USE_DOUT_RST" VALUE="1"/>
         <PARAMETER NAME="C_USE_ECC" VALUE="0"/>
@@ -8697,12 +8933,12 @@
         <PARAMETER NAME="synchronization_stages" VALUE="2"/>
         <PARAMETER NAME="synchronization_stages_axi" VALUE="2"/>
         <PARAMETER NAME="INTERFACE_TYPE" VALUE="Native"/>
-        <PARAMETER NAME="Performance_Options" VALUE="Standard_FIFO"/>
+        <PARAMETER NAME="Performance_Options" VALUE="First_Word_Fall_Through"/>
         <PARAMETER NAME="asymmetric_port_width" VALUE="false"/>
-        <PARAMETER NAME="Input_Data_Width" VALUE="16"/>
+        <PARAMETER NAME="Input_Data_Width" VALUE="32"/>
         <PARAMETER NAME="Input_Depth" VALUE="1024"/>
         <PARAMETER NAME="Output_Data_Width" VALUE="32"/>
-        <PARAMETER NAME="Output_Depth" VALUE="512"/>
+        <PARAMETER NAME="Output_Depth" VALUE="1024"/>
         <PARAMETER NAME="Enable_ECC" VALUE="false"/>
         <PARAMETER NAME="Use_Embedded_Registers" VALUE="false"/>
         <PARAMETER NAME="Reset_Pin" VALUE="true"/>
@@ -8716,11 +8952,11 @@
         <PARAMETER NAME="Almost_Empty_Flag" VALUE="false"/>
         <PARAMETER NAME="Valid_Flag" VALUE="false"/>
         <PARAMETER NAME="Valid_Sense" VALUE="Active_High"/>
-        <PARAMETER NAME="Underflow_Flag" VALUE="false"/>
+        <PARAMETER NAME="Underflow_Flag" VALUE="true"/>
         <PARAMETER NAME="Underflow_Sense" VALUE="Active_High"/>
         <PARAMETER NAME="Write_Acknowledge_Flag" VALUE="false"/>
         <PARAMETER NAME="Write_Acknowledge_Sense" VALUE="Active_High"/>
-        <PARAMETER NAME="Overflow_Flag" VALUE="false"/>
+        <PARAMETER NAME="Overflow_Flag" VALUE="true"/>
         <PARAMETER NAME="Overflow_Sense" VALUE="Active_High"/>
         <PARAMETER NAME="Inject_Sbit_Error" VALUE="false"/>
         <PARAMETER NAME="Inject_Dbit_Error" VALUE="false"/>
@@ -8731,13 +8967,13 @@
         <PARAMETER NAME="Write_Data_Count" VALUE="false"/>
         <PARAMETER NAME="Write_Data_Count_Width" VALUE="10"/>
         <PARAMETER NAME="Read_Data_Count" VALUE="false"/>
-        <PARAMETER NAME="Read_Data_Count_Width" VALUE="9"/>
+        <PARAMETER NAME="Read_Data_Count_Width" VALUE="10"/>
         <PARAMETER NAME="Disable_Timing_Violations" VALUE="false"/>
         <PARAMETER NAME="Read_Clock_Frequency" VALUE="1"/>
         <PARAMETER NAME="Write_Clock_Frequency" VALUE="1"/>
         <PARAMETER NAME="Programmable_Full_Type" VALUE="No_Programmable_Full_Threshold"/>
-        <PARAMETER NAME="Full_Threshold_Assert_Value" VALUE="1021"/>
-        <PARAMETER NAME="Full_Threshold_Negate_Value" VALUE="1020"/>
+        <PARAMETER NAME="Full_Threshold_Assert_Value" VALUE="1023"/>
+        <PARAMETER NAME="Full_Threshold_Negate_Value" VALUE="1022"/>
         <PARAMETER NAME="Programmable_Empty_Type" VALUE="Single_Programmable_Empty_Threshold_Constant"/>
         <PARAMETER NAME="Empty_Threshold_Assert_Value" VALUE="50"/>
         <PARAMETER NAME="Empty_Threshold_Negate_Value" VALUE="51"/>
@@ -8877,32 +9113,34 @@
             <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="FCLK_CLK0"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="I" LEFT="15" NAME="din" RIGHT="0" SIGIS="undef" SIGNAME="External_Ports_din_0">
+        <PORT DIR="I" LEFT="31" NAME="din" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_packer_din">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="External_Ports" PORT="din_0"/>
+            <CONNECTION INSTANCE="Input_FIFO_packer" PORT="din"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="I" NAME="wr_en" SIGIS="undef" SIGNAME="Controller_util_vector_logic_2_Res">
+        <PORT DIR="I" NAME="wr_en" SIGIS="undef" SIGNAME="Input_FIFO_packer_wr_en">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Controller_util_vector_logic_2" PORT="Res"/>
+            <CONNECTION INSTANCE="Input_FIFO_packer" PORT="wr_en"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="I" NAME="rd_en" SIGIS="undef" SIGNAME="Input_FIFO_util_vector_logic_1_Res">
+        <PORT DIR="I" NAME="rd_en" SIGIS="undef" SIGNAME="Input_FIFO_drain_rd_en">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_util_vector_logic_1" PORT="Res"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="rd_en"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="O" LEFT="31" NAME="dout" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_fifo_generator_0_dout">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axis_s2mm_tdata"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="dout"/>
           </CONNECTIONS>
         </PORT>
         <PORT DIR="O" NAME="full" SIGIS="undef"/>
+        <PORT DIR="O" NAME="overflow" SIGIS="undef"/>
         <PORT DIR="O" NAME="empty" SIGIS="undef" SIGNAME="Input_FIFO_fifo_generator_0_empty">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_util_vector_logic_0" PORT="Op1"/>
+            <CONNECTION INSTANCE="Input_FIFO_drain" PORT="empty"/>
           </CONNECTIONS>
         </PORT>
+        <PORT DIR="O" NAME="underflow" SIGIS="undef"/>
         <PORT DIR="O" NAME="prog_empty" SIGIS="undef"/>
         <PORT DIR="O" NAME="wr_rst_busy" SIGIS="undef"/>
         <PORT DIR="O" NAME="rd_rst_busy" SIGIS="undef"/>
@@ -8924,55 +9162,295 @@
         </BUSINTERFACE>
       </BUSINTERFACES>
     </MODULE>
-    <MODULE COREREVISION="1" FULLNAME="/Input_FIFO/util_vector_logic_0" HWVERSION="2.0" INSTANCE="Input_FIFO_util_vector_logic_0" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="util_vector_logic" VLNV="xilinx.com:ip:util_vector_logic:2.0">
+    <MODULE COREREVISION="1" FULLNAME="/Input_FIFO/packer" HWVERSION="1.0" INSTANCE="Input_FIFO_packer" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="adc_word_packer" VLNV="xilinx.com:module_ref:adc_word_packer:1.0">
       <DOCUMENTS/>
       <PARAMETERS>
-        <PARAMETER NAME="C_OPERATION" VALUE="not"/>
-        <PARAMETER NAME="C_SIZE" VALUE="1"/>
-        <PARAMETER NAME="Component_Name" VALUE="System_util_vector_logic_0_0"/>
-        <PARAMETER NAME="LOGO_FILE" VALUE="data/sym_notgate.png"/>
+        <PARAMETER NAME="DW" VALUE="16"/>
+        <PARAMETER NAME="Component_Name" VALUE="System_packer_0"/>
         <PARAMETER NAME="EDK_IPTYPE" VALUE="PERIPHERAL"/>
       </PARAMETERS>
       <PORTS>
-        <PORT DIR="I" LEFT="0" NAME="Op1" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_fifo_generator_0_empty">
+        <PORT CLKFREQUENCY="5000000" DIR="I" NAME="adc_clk" SIGIS="clk" SIGNAME="Clock_Module_clk_wiz_0_clk_out1">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="empty"/>
+            <CONNECTION INSTANCE="Clock_Module_clk_wiz_0" PORT="clk_out1"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="O" LEFT="0" NAME="Res" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_util_vector_logic_0_Res">
+        <PORT DIR="I" NAME="reset" SIGIS="rst" SIGNAME="Controller_gpio1_Dout">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axis_s2mm_tvalid"/>
-            <CONNECTION INSTANCE="Input_FIFO_util_vector_logic_1" PORT="Op2"/>
+            <CONNECTION INSTANCE="Controller_gpio1" PORT="Dout"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="15" NAME="adc" RIGHT="0" SIGIS="undef" SIGNAME="External_Ports_din_0">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="din_0"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="enable" SIGIS="undef" SIGNAME="Controller_util_vector_logic_2_Res">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_util_vector_logic_2" PORT="Res"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="wr_en" SIGIS="undef" SIGNAME="Input_FIFO_packer_wr_en">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="wr_en"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="31" NAME="din" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_packer_din">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="din"/>
           </CONNECTIONS>
         </PORT>
       </PORTS>
       <BUSINTERFACES/>
     </MODULE>
-    <MODULE COREREVISION="1" FULLNAME="/Input_FIFO/util_vector_logic_1" HWVERSION="2.0" INSTANCE="Input_FIFO_util_vector_logic_1" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="util_vector_logic" VLNV="xilinx.com:ip:util_vector_logic:2.0">
-      <DOCUMENTS/>
+    <MODULE COREREVISION="7" FULLNAME="/eth/gmii_to_rgmii_0" HWVERSION="4.0" INSTANCE="eth_gmii_to_rgmii_0" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="gmii_to_rgmii" VLNV="xilinx.com:ip:gmii_to_rgmii:4.0">
+      <DOCUMENTS>
+        <DOCUMENT SOURCE="http://www.xilinx.com/cgi-bin/docs/ipdoc?c=gmii_to_rgmii;v=v4_0;d=pg160-gmii-to-rgmii.pdf"/>
+      </DOCUMENTS>
       <PARAMETERS>
-        <PARAMETER NAME="C_OPERATION" VALUE="and"/>
-        <PARAMETER NAME="C_SIZE" VALUE="1"/>
-        <PARAMETER NAME="Component_Name" VALUE="System_util_vector_logic_1_0"/>
-        <PARAMETER NAME="LOGO_FILE" VALUE="data/sym_andgate.png"/>
+        <PARAMETER NAME="C_EXTERNAL_CLOCK" VALUE="false"/>
+        <PARAMETER NAME="C_USE_IDELAY_CTRL" VALUE="true"/>
+        <PARAMETER NAME="C_PHYADDR" VALUE="8"/>
+        <PARAMETER NAME="c_support_level" VALUE="true"/>
+        <PARAMETER NAME="RGMII_TXC_SKEW" VALUE="0"/>
+        <PARAMETER NAME="SupportLevel" VALUE="Include_Shared_Logic_in_Core"/>
+        <PARAMETER NAME="Component_Name" VALUE="System_gmii_to_rgmii_0_0"/>
         <PARAMETER NAME="EDK_IPTYPE" VALUE="PERIPHERAL"/>
       </PARAMETERS>
       <PORTS>
-        <PORT DIR="I" LEFT="0" NAME="Op1" RIGHT="0" SIGIS="undef" SIGNAME="DMA_axi_dma_0_s_axis_s2mm_tready">
+        <PORT DIR="I" NAME="tx_reset" SIGIS="rst" SIGNAME="eth_rst_200m_peripheral_reset">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="DMA_axi_dma_0" PORT="s_axis_s2mm_tready"/>
+            <CONNECTION INSTANCE="eth_rst_200m" PORT="peripheral_reset"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="I" LEFT="0" NAME="Op2" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_util_vector_logic_0_Res">
+        <PORT DIR="I" NAME="rx_reset" SIGIS="rst" SIGNAME="eth_rst_200m_peripheral_reset">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_util_vector_logic_0" PORT="Res"/>
+            <CONNECTION INSTANCE="eth_rst_200m" PORT="peripheral_reset"/>
           </CONNECTIONS>
         </PORT>
-        <PORT DIR="O" LEFT="0" NAME="Res" RIGHT="0" SIGIS="undef" SIGNAME="Input_FIFO_util_vector_logic_1_Res">
+        <PORT CLKFREQUENCY="200000000" DIR="I" NAME="clkin" SIGIS="clk" SIGNAME="Controller_processing_system7_0_FCLK_CLK2">
           <CONNECTIONS>
-            <CONNECTION INSTANCE="Input_FIFO_fifo_generator_0" PORT="rd_en"/>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="FCLK_CLK2"/>
           </CONNECTIONS>
         </PORT>
+        <PORT CLKFREQUENCY="200000000" DIR="O" NAME="ref_clk_out" SIGIS="clk"/>
+        <PORT DIR="O" NAME="mmcm_locked_out" SIGIS="undef"/>
+        <PORT CLKFREQUENCY="125000000" DIR="O" NAME="gmii_clk_125m_out" SIGIS="clk"/>
+        <PORT CLKFREQUENCY="25000000" DIR="O" NAME="gmii_clk_25m_out" SIGIS="clk"/>
+        <PORT CLKFREQUENCY="2500000" DIR="O" NAME="gmii_clk_2_5m_out" SIGIS="clk"/>
+        <PORT DIR="O" LEFT="3" NAME="rgmii_txd" RIGHT="0" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_rgmii_txd">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="RGMII_0_td"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="rgmii_tx_ctl" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_rgmii_tx_ctl">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="RGMII_0_tx_ctl"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="rgmii_txc" SIGIS="clk" SIGNAME="eth_gmii_to_rgmii_0_rgmii_txc">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="RGMII_0_txc"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="3" NAME="rgmii_rxd" RIGHT="0" SIGIS="undef" SIGNAME="External_Ports_RGMII_0_rd">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="RGMII_0_rd"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="rgmii_rx_ctl" SIGIS="undef" SIGNAME="External_Ports_RGMII_0_rx_ctl">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="RGMII_0_rx_ctl"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="rgmii_rxc" SIGIS="clk" SIGNAME="External_Ports_RGMII_0_rxc">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="RGMII_0_rxc"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="link_status" SIGIS="undef"/>
+        <PORT DIR="O" LEFT="1" NAME="clock_speed" RIGHT="0" SIGIS="undef"/>
+        <PORT DIR="O" NAME="duplex_status" SIGIS="undef"/>
+        <PORT DIR="I" NAME="mdio_gem_mdc" SIGIS="clk" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_MDC">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_MDIO_MDC"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="mdio_gem_i" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_I">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_MDIO_I"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="mdio_gem_o" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_O">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_MDIO_O"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="mdio_gem_t" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_MDIO_T">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_MDIO_T"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="mdio_phy_mdc" SIGIS="clk" SIGNAME="eth_gmii_to_rgmii_0_mdio_phy_mdc">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="MDIO_PHY_0_mdc"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="mdio_phy_i" SIGIS="undef" SIGNAME="External_Ports_MDIO_PHY_0_mdio_i">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="MDIO_PHY_0_mdio_i"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="mdio_phy_o" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_mdio_phy_o">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="MDIO_PHY_0_mdio_o"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="mdio_phy_t" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_mdio_phy_t">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="External_Ports" PORT="MDIO_PHY_0_mdio_t"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" LEFT="7" NAME="gmii_txd" RIGHT="0" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_GMII_TXD">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_TXD"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="gmii_tx_en" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_GMII_TX_EN">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_TX_EN"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="gmii_tx_er" SIGIS="undef" SIGNAME="Controller_processing_system7_0_ENET0_GMII_TX_ER">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_TX_ER"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="gmii_tx_clk" SIGIS="clk" SIGNAME="eth_gmii_to_rgmii_0_gmii_tx_clk">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_TX_CLK"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="gmii_crs" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_crs">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_CRS"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="gmii_col" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_col">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_COL"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="7" NAME="gmii_rxd" RIGHT="0" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_rxd">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_RXD"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="gmii_rx_dv" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_rx_dv">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_RX_DV"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="gmii_rx_er" SIGIS="undef" SIGNAME="eth_gmii_to_rgmii_0_gmii_rx_er">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_RX_ER"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" NAME="gmii_rx_clk" SIGIS="clk" SIGNAME="eth_gmii_to_rgmii_0_gmii_rx_clk">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="ENET0_GMII_RX_CLK"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="1" NAME="speed_mode" RIGHT="0" SIGIS="undef"/>
+      </PORTS>
+      <BUSINTERFACES>
+        <BUSINTERFACE BUSNAME="Controller_processing_system7_0_MDIO_ETHERNET_0" NAME="MDIO_GEM" TYPE="TARGET" VLNV="xilinx.com:interface:mdio:1.0">
+          <PARAMETER NAME="CAN_DEBUG" VALUE="false"/>
+          <PORTMAPS>
+            <PORTMAP LOGICAL="MDC" PHYSICAL="mdio_gem_mdc"/>
+            <PORTMAP LOGICAL="MDIO_I" PHYSICAL="mdio_gem_i"/>
+            <PORTMAP LOGICAL="MDIO_O" PHYSICAL="mdio_gem_o"/>
+            <PORTMAP LOGICAL="MDIO_T" PHYSICAL="mdio_gem_t"/>
+          </PORTMAPS>
+        </BUSINTERFACE>
+        <BUSINTERFACE BUSNAME="__NOC__" NAME="MDIO_PHY" TYPE="INITIATOR" VLNV="xilinx.com:interface:mdio:1.0">
+          <PARAMETER NAME="CAN_DEBUG" VALUE="false"/>
+          <PORTMAPS>
+            <PORTMAP LOGICAL="MDC" PHYSICAL="mdio_phy_mdc"/>
+            <PORTMAP LOGICAL="MDIO_I" PHYSICAL="mdio_phy_i"/>
+            <PORTMAP LOGICAL="MDIO_O" PHYSICAL="mdio_phy_o"/>
+            <PORTMAP LOGICAL="MDIO_T" PHYSICAL="mdio_phy_t"/>
+          </PORTMAPS>
+        </BUSINTERFACE>
+        <BUSINTERFACE BUSNAME="__NOC__" NAME="GMII" TYPE="TARGET" VLNV="xilinx.com:interface:gmii:1.0">
+          <PORTMAPS>
+            <PORTMAP LOGICAL="COL" PHYSICAL="gmii_col"/>
+            <PORTMAP LOGICAL="CRS" PHYSICAL="gmii_crs"/>
+            <PORTMAP LOGICAL="RX_CLK" PHYSICAL="gmii_rx_clk"/>
+            <PORTMAP LOGICAL="RX_DV" PHYSICAL="gmii_rx_dv"/>
+            <PORTMAP LOGICAL="RX_ER" PHYSICAL="gmii_rx_er"/>
+            <PORTMAP LOGICAL="RXD" PHYSICAL="gmii_rxd"/>
+            <PORTMAP LOGICAL="TX_CLK" PHYSICAL="gmii_tx_clk"/>
+            <PORTMAP LOGICAL="TX_EN" PHYSICAL="gmii_tx_en"/>
+            <PORTMAP LOGICAL="TX_ER" PHYSICAL="gmii_tx_er"/>
+            <PORTMAP LOGICAL="TXD" PHYSICAL="gmii_txd"/>
+          </PORTMAPS>
+        </BUSINTERFACE>
+        <BUSINTERFACE BUSNAME="__NOC__" NAME="RGMII" TYPE="INITIATOR" VLNV="xilinx.com:interface:rgmii:1.0">
+          <PORTMAPS>
+            <PORTMAP LOGICAL="RD" PHYSICAL="rgmii_rxd"/>
+            <PORTMAP LOGICAL="RX_CTL" PHYSICAL="rgmii_rx_ctl"/>
+            <PORTMAP LOGICAL="RXC" PHYSICAL="rgmii_rxc"/>
+            <PORTMAP LOGICAL="TD" PHYSICAL="rgmii_txd"/>
+            <PORTMAP LOGICAL="TX_CTL" PHYSICAL="rgmii_tx_ctl"/>
+            <PORTMAP LOGICAL="TXC" PHYSICAL="rgmii_txc"/>
+          </PORTMAPS>
+        </BUSINTERFACE>
+      </BUSINTERFACES>
+    </MODULE>
+    <MODULE COREREVISION="13" FULLNAME="/eth/rst_200m" HWVERSION="5.0" INSTANCE="eth_rst_200m" IPTYPE="PERIPHERAL" IS_ENABLE="1" MODCLASS="PERIPHERAL" MODTYPE="proc_sys_reset" VLNV="xilinx.com:ip:proc_sys_reset:5.0">
+      <DOCUMENTS>
+        <DOCUMENT SOURCE="http://www.xilinx.com/cgi-bin/docs/ipdoc?c=proc_sys_reset;v=v5_0;d=pg164-proc-sys-reset.pdf"/>
+      </DOCUMENTS>
+      <PARAMETERS>
+        <PARAMETER NAME="C_FAMILY" VALUE="zynq"/>
+        <PARAMETER NAME="C_EXT_RST_WIDTH" VALUE="4"/>
+        <PARAMETER NAME="C_AUX_RST_WIDTH" VALUE="4"/>
+        <PARAMETER NAME="C_EXT_RESET_HIGH" VALUE="0"/>
+        <PARAMETER NAME="C_AUX_RESET_HIGH" VALUE="0"/>
+        <PARAMETER NAME="C_NUM_BUS_RST" VALUE="1"/>
+        <PARAMETER NAME="C_NUM_PERP_RST" VALUE="1"/>
+        <PARAMETER NAME="C_NUM_INTERCONNECT_ARESETN" VALUE="1"/>
+        <PARAMETER NAME="C_NUM_PERP_ARESETN" VALUE="1"/>
+        <PARAMETER NAME="Component_Name" VALUE="System_rst_200m_0"/>
+        <PARAMETER NAME="USE_BOARD_FLOW" VALUE="false"/>
+        <PARAMETER NAME="RESET_BOARD_INTERFACE" VALUE="Custom"/>
+        <PARAMETER NAME="EDK_IPTYPE" VALUE="PERIPHERAL"/>
+      </PARAMETERS>
+      <PORTS>
+        <PORT CLKFREQUENCY="200000000" DIR="I" NAME="slowest_sync_clk" SIGIS="clk" SIGNAME="Controller_processing_system7_0_FCLK_CLK2">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="FCLK_CLK2"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="ext_reset_in" SIGIS="rst" SIGNAME="Controller_processing_system7_0_FCLK_RESET0_N">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="Controller_processing_system7_0" PORT="FCLK_RESET0_N"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="I" NAME="aux_reset_in" SIGIS="rst"/>
+        <PORT DIR="I" NAME="mb_debug_sys_rst" SIGIS="rst"/>
+        <PORT DIR="I" NAME="dcm_locked" SIGIS="undef"/>
+        <PORT DIR="O" NAME="mb_reset" SIGIS="rst"/>
+        <PORT DIR="O" LEFT="0" NAME="bus_struct_reset" RIGHT="0" SIGIS="rst"/>
+        <PORT DIR="O" LEFT="0" NAME="peripheral_reset" RIGHT="0" SIGIS="rst" SIGNAME="eth_rst_200m_peripheral_reset">
+          <CONNECTIONS>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="tx_reset"/>
+            <CONNECTION INSTANCE="eth_gmii_to_rgmii_0" PORT="rx_reset"/>
+          </CONNECTIONS>
+        </PORT>
+        <PORT DIR="O" LEFT="0" NAME="interconnect_aresetn" RIGHT="0" SIGIS="rst"/>
+        <PORT DIR="O" LEFT="0" NAME="peripheral_aresetn" RIGHT="0" SIGIS="rst"/>
       </PORTS>
       <BUSINTERFACES/>
     </MODULE>

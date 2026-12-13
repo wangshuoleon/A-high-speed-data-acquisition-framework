@@ -1,10 +1,10 @@
 // Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
 // Tool Version: Vivado v.2018.3 (win64) Build 2405991 Thu Dec  6 23:38:27 MST 2018
-// Date        : Wed Aug 13 02:00:08 2025
+// Date        : Sun Dec 13 18:37:58 2026
 // Host        : LAPTOP-85RG0KL6 running 64-bit major release  (build 9200)
-// Command     : write_verilog -force -mode synth_stub -rename_top System_clk_wiz_0_0 -prefix
-//               System_clk_wiz_0_0_ System_clk_wiz_0_0_stub.v
+// Command     : write_verilog -force -mode synth_stub
+//               D:/daq/_eth/AXI_DMA.srcs/sources_1/bd/System/ip/System_clk_wiz_0_0/System_clk_wiz_0_0_stub.v
 // Design      : System_clk_wiz_0_0
 // Purpose     : Stub declaration of top-level module interface
 // Device      : xc7z020clg484-1

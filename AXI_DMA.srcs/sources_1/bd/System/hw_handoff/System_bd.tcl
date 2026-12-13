@@ -40,7 +40,7 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 
 # The design that will be created by this Tcl script contains the following 
 # module references:
-# trigger_unit
+# trigger_unit, fifo_drain, adc_word_packer
 
 # Please add the sources of those modules before sourcing this Tcl script.
 
@@ -128,6 +128,109 @@ if { $nRet != 0 } {
 ##################################################################
 
 
+# Hierarchical cell: eth
+proc create_hier_cell_eth { parentCell nameHier } {
+
+  variable script_folder
+
+  if { $parentCell eq "" || $nameHier eq "" } {
+     catch {common::send_msg_id "BD_TCL-102" "ERROR" "create_hier_cell_eth() - Empty argument(s)!"}
+     return
+  }
+
+  # Get object for parentCell
+  set parentObj [get_bd_cells $parentCell]
+  if { $parentObj == "" } {
+     catch {common::send_msg_id "BD_TCL-100" "ERROR" "Unable to find parent cell <$parentCell>!"}
+     return
+  }
+
+  # Make sure parentObj is hier blk
+  set parentType [get_property TYPE $parentObj]
+  if { $parentType ne "hier" } {
+     catch {common::send_msg_id "BD_TCL-101" "ERROR" "Parent <$parentObj> has TYPE = <$parentType>. Expected to be <hier>."}
+     return
+  }
+
+  # Save current instance; Restore later
+  set oldCurInst [current_bd_instance .]
+
+  # Set parent object as current
+  current_bd_instance $parentObj
+
+  # Create cell and set as current instance
+  set hier_obj [create_bd_cell -type hier $nameHier]
+  current_bd_instance $hier_obj
+
+  # Create interface pins
+  create_bd_intf_pin -mode Slave -vlnv xilinx.com:interface:mdio_rtl:1.0 MDIO_GEM
+
+  # Create pins
+  create_bd_pin -dir O -type clk MDIO_PHY_0_mdc
+  create_bd_pin -dir I MDIO_PHY_0_mdio_i
+  create_bd_pin -dir O MDIO_PHY_0_mdio_o
+  create_bd_pin -dir O MDIO_PHY_0_mdio_t
+  create_bd_pin -dir I -from 3 -to 0 RGMII_0_rd
+  create_bd_pin -dir I RGMII_0_rx_ctl
+  create_bd_pin -dir I -type clk RGMII_0_rxc
+  create_bd_pin -dir O -from 3 -to 0 RGMII_0_td
+  create_bd_pin -dir O RGMII_0_tx_ctl
+  create_bd_pin -dir O -type clk RGMII_0_txc
+  create_bd_pin -dir I -type clk clkin
+  create_bd_pin -dir I -type rst ext_reset_in
+  create_bd_pin -dir O gmii_col
+  create_bd_pin -dir O gmii_crs
+  create_bd_pin -dir O -type clk gmii_rx_clk
+  create_bd_pin -dir O gmii_rx_dv
+  create_bd_pin -dir O gmii_rx_er
+  create_bd_pin -dir O -from 7 -to 0 gmii_rxd
+  create_bd_pin -dir O -type clk gmii_tx_clk
+  create_bd_pin -dir I -from 0 -to 0 gmii_tx_en
+  create_bd_pin -dir I -from 0 -to 0 gmii_tx_er
+  create_bd_pin -dir I -from 7 -to 0 gmii_txd
+
+  # Create instance: gmii_to_rgmii_0, and set properties
+  set gmii_to_rgmii_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:gmii_to_rgmii:4.0 gmii_to_rgmii_0 ]
+  set_property -dict [ list \
+   CONFIG.C_EXTERNAL_CLOCK {false} \
+   CONFIG.SupportLevel {Include_Shared_Logic_in_Core} \
+ ] $gmii_to_rgmii_0
+
+  # Create instance: rst_200m, and set properties
+  set rst_200m [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_200m ]
+
+  # Create interface connections
+  connect_bd_intf_net -intf_net MDIO_GEM_1 [get_bd_intf_pins MDIO_GEM] [get_bd_intf_pins gmii_to_rgmii_0/MDIO_GEM]
+
+  # Create port connections
+  connect_bd_net -net MDIO_PHY_0_mdio_i_1 [get_bd_pins MDIO_PHY_0_mdio_i] [get_bd_pins gmii_to_rgmii_0/mdio_phy_i]
+  connect_bd_net -net RGMII_0_rd_1 [get_bd_pins RGMII_0_rd] [get_bd_pins gmii_to_rgmii_0/rgmii_rxd]
+  connect_bd_net -net RGMII_0_rx_ctl_1 [get_bd_pins RGMII_0_rx_ctl] [get_bd_pins gmii_to_rgmii_0/rgmii_rx_ctl]
+  connect_bd_net -net RGMII_0_rxc_1 [get_bd_pins RGMII_0_rxc] [get_bd_pins gmii_to_rgmii_0/rgmii_rxc]
+  connect_bd_net -net clkin_1 [get_bd_pins clkin] [get_bd_pins gmii_to_rgmii_0/clkin] [get_bd_pins rst_200m/slowest_sync_clk]
+  connect_bd_net -net ext_reset_in_1 [get_bd_pins ext_reset_in] [get_bd_pins rst_200m/ext_reset_in]
+  connect_bd_net -net gmii_to_rgmii_0_gmii_col [get_bd_pins gmii_col] [get_bd_pins gmii_to_rgmii_0/gmii_col]
+  connect_bd_net -net gmii_to_rgmii_0_gmii_crs [get_bd_pins gmii_crs] [get_bd_pins gmii_to_rgmii_0/gmii_crs]
+  connect_bd_net -net gmii_to_rgmii_0_gmii_rx_clk [get_bd_pins gmii_rx_clk] [get_bd_pins gmii_to_rgmii_0/gmii_rx_clk]
+  connect_bd_net -net gmii_to_rgmii_0_gmii_rx_dv [get_bd_pins gmii_rx_dv] [get_bd_pins gmii_to_rgmii_0/gmii_rx_dv]
+  connect_bd_net -net gmii_to_rgmii_0_gmii_rx_er [get_bd_pins gmii_rx_er] [get_bd_pins gmii_to_rgmii_0/gmii_rx_er]
+  connect_bd_net -net gmii_to_rgmii_0_gmii_rxd [get_bd_pins gmii_rxd] [get_bd_pins gmii_to_rgmii_0/gmii_rxd]
+  connect_bd_net -net gmii_to_rgmii_0_gmii_tx_clk [get_bd_pins gmii_tx_clk] [get_bd_pins gmii_to_rgmii_0/gmii_tx_clk]
+  connect_bd_net -net gmii_to_rgmii_0_mdio_phy_mdc [get_bd_pins MDIO_PHY_0_mdc] [get_bd_pins gmii_to_rgmii_0/mdio_phy_mdc]
+  connect_bd_net -net gmii_to_rgmii_0_mdio_phy_o [get_bd_pins MDIO_PHY_0_mdio_o] [get_bd_pins gmii_to_rgmii_0/mdio_phy_o]
+  connect_bd_net -net gmii_to_rgmii_0_mdio_phy_t [get_bd_pins MDIO_PHY_0_mdio_t] [get_bd_pins gmii_to_rgmii_0/mdio_phy_t]
+  connect_bd_net -net gmii_to_rgmii_0_rgmii_tx_ctl [get_bd_pins RGMII_0_tx_ctl] [get_bd_pins gmii_to_rgmii_0/rgmii_tx_ctl]
+  connect_bd_net -net gmii_to_rgmii_0_rgmii_txc [get_bd_pins RGMII_0_txc] [get_bd_pins gmii_to_rgmii_0/rgmii_txc]
+  connect_bd_net -net gmii_to_rgmii_0_rgmii_txd [get_bd_pins RGMII_0_td] [get_bd_pins gmii_to_rgmii_0/rgmii_txd]
+  connect_bd_net -net gmii_tx_en_1 [get_bd_pins gmii_tx_en] [get_bd_pins gmii_to_rgmii_0/gmii_tx_en]
+  connect_bd_net -net gmii_tx_er_1 [get_bd_pins gmii_tx_er] [get_bd_pins gmii_to_rgmii_0/gmii_tx_er]
+  connect_bd_net -net gmii_txd_1 [get_bd_pins gmii_txd] [get_bd_pins gmii_to_rgmii_0/gmii_txd]
+  connect_bd_net -net rst_200m_peripheral_reset [get_bd_pins gmii_to_rgmii_0/rx_reset] [get_bd_pins gmii_to_rgmii_0/tx_reset] [get_bd_pins rst_200m/peripheral_reset]
+
+  # Restore current instance
+  current_bd_instance $oldCurInst
+}
+
 # Hierarchical cell: Input_FIFO
 proc create_hier_cell_Input_FIFO { parentCell nameHier } {
 
@@ -172,8 +275,21 @@ proc create_hier_cell_Input_FIFO { parentCell nameHier } {
   create_bd_pin -dir O -from 31 -to 0 dout
   create_bd_pin -dir I -type clk rd_clk
   create_bd_pin -dir I rst
+  create_bd_pin -dir I tready
+  create_bd_pin -dir O tvalid
   create_bd_pin -dir I wr_en
 
+  # Create instance: drain, and set properties
+  set block_name fifo_drain
+  set block_cell_name drain
+  if { [catch {set drain [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   } elseif { $drain eq "" } {
+     catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   }
+  
   # Create instance: fifo_generator_0, and set properties
   set fifo_generator_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 fifo_generator_0 ]
   set_property -dict [ list \
@@ -182,41 +298,45 @@ proc create_hier_cell_Input_FIFO { parentCell nameHier } {
    CONFIG.Enable_Safety_Circuit {true} \
    CONFIG.Fifo_Implementation {Independent_Clocks_Block_RAM} \
    CONFIG.Full_Flags_Reset_Value {1} \
-   CONFIG.Full_Threshold_Assert_Value {1021} \
-   CONFIG.Full_Threshold_Negate_Value {1020} \
-   CONFIG.Input_Data_Width {16} \
+   CONFIG.Full_Threshold_Assert_Value {1023} \
+   CONFIG.Full_Threshold_Negate_Value {1022} \
+   CONFIG.Input_Data_Width {32} \
+   CONFIG.Input_Depth {1024} \
    CONFIG.Output_Data_Width {32} \
-   CONFIG.Output_Depth {512} \
+   CONFIG.Output_Depth {1024} \
+   CONFIG.Overflow_Flag {true} \
+   CONFIG.Performance_Options {First_Word_Fall_Through} \
    CONFIG.Programmable_Empty_Type {Single_Programmable_Empty_Threshold_Constant} \
-   CONFIG.Read_Data_Count_Width {9} \
+   CONFIG.Read_Data_Count_Width {10} \
    CONFIG.Reset_Type {Asynchronous_Reset} \
+   CONFIG.Underflow_Flag {true} \
  ] $fifo_generator_0
 
-  # Create instance: util_vector_logic_0, and set properties
-  set util_vector_logic_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_0 ]
-  set_property -dict [ list \
-   CONFIG.C_OPERATION {not} \
-   CONFIG.C_SIZE {1} \
-   CONFIG.LOGO_FILE {data/sym_notgate.png} \
- ] $util_vector_logic_0
-
-  # Create instance: util_vector_logic_1, and set properties
-  set util_vector_logic_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_1 ]
-  set_property -dict [ list \
-   CONFIG.C_SIZE {1} \
- ] $util_vector_logic_1
-
+  # Create instance: packer, and set properties
+  set block_name adc_word_packer
+  set block_cell_name packer
+  if { [catch {set packer [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
+     catch {common::send_msg_id "BD_TCL-105" "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   } elseif { $packer eq "" } {
+     catch {common::send_msg_id "BD_TCL-106" "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
+     return 1
+   }
+  
   # Create port connections
-  connect_bd_net -net Net1 [get_bd_pins Op2] [get_bd_pins util_vector_logic_0/Res] [get_bd_pins util_vector_logic_1/Op2]
-  connect_bd_net -net axi_dma_0_s_axis_s2mm_tready1 [get_bd_pins Op1] [get_bd_pins util_vector_logic_1/Op1]
-  connect_bd_net -net clk_wiz_0_clk_out1 [get_bd_pins adc_clk] [get_bd_pins fifo_generator_0/wr_clk]
-  connect_bd_net -net din_0_1 [get_bd_pins din_0] [get_bd_pins fifo_generator_0/din]
-  connect_bd_net -net fifo_generator_0_dout [get_bd_pins dout] [get_bd_pins fifo_generator_0/dout]
-  connect_bd_net -net fifo_generator_0_empty [get_bd_pins fifo_generator_0/empty] [get_bd_pins util_vector_logic_0/Op1]
-  connect_bd_net -net gpio1_Dout [get_bd_pins rst] [get_bd_pins fifo_generator_0/rst]
-  connect_bd_net -net processing_system7_0_FCLK_CLK0 [get_bd_pins rd_clk] [get_bd_pins fifo_generator_0/rd_clk]
-  connect_bd_net -net util_vector_logic_1_Res [get_bd_pins fifo_generator_0/rd_en] [get_bd_pins util_vector_logic_1/Res]
-  connect_bd_net -net util_vector_logic_2_Res1 [get_bd_pins wr_en] [get_bd_pins fifo_generator_0/wr_en]
+  connect_bd_net -net clk_wiz_0_clk_out1 [get_bd_pins adc_clk] [get_bd_pins fifo_generator_0/wr_clk] [get_bd_pins packer/adc_clk]
+  connect_bd_net -net din_0_1 [get_bd_pins din_0] [get_bd_pins packer/adc]
+  connect_bd_net -net drain_rd_en [get_bd_pins drain/rd_en] [get_bd_pins fifo_generator_0/rd_en]
+  connect_bd_net -net drain_tdata [get_bd_pins dout] [get_bd_pins drain/tdata]
+  connect_bd_net -net drain_tvalid [get_bd_pins tvalid] [get_bd_pins drain/tvalid]
+  connect_bd_net -net fifo_generator_0_dout [get_bd_pins drain/dout] [get_bd_pins fifo_generator_0/dout]
+  connect_bd_net -net fifo_generator_0_empty [get_bd_pins drain/empty] [get_bd_pins fifo_generator_0/empty]
+  connect_bd_net -net gpio1_Dout [get_bd_pins rst] [get_bd_pins drain/reset] [get_bd_pins fifo_generator_0/rst] [get_bd_pins packer/reset]
+  connect_bd_net -net packer_din [get_bd_pins fifo_generator_0/din] [get_bd_pins packer/din]
+  connect_bd_net -net packer_wr_en [get_bd_pins fifo_generator_0/wr_en] [get_bd_pins packer/wr_en]
+  connect_bd_net -net processing_system7_0_FCLK_CLK0 [get_bd_pins rd_clk] [get_bd_pins drain/rd_clk] [get_bd_pins fifo_generator_0/rd_clk]
+  connect_bd_net -net tready_1 [get_bd_pins tready] [get_bd_pins drain/tready]
+  connect_bd_net -net util_vector_logic_2_Res1 [get_bd_pins wr_en] [get_bd_pins drain/wr_en_adc] [get_bd_pins packer/enable]
 
   # Restore current instance
   current_bd_instance $oldCurInst
@@ -349,13 +469,26 @@ proc create_hier_cell_Controller { parentCell nameHier } {
   create_bd_intf_pin -mode Master -vlnv xilinx.com:display_processing_system7:fixedio_rtl:1.0 FIXED_IO
   create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:aximm_rtl:1.0 M00_AXI
   create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:aximm_rtl:1.0 M01_AXI
+  create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:mdio_rtl:1.0 MDIO_ETHERNET_0
   create_bd_intf_pin -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 S_AXI_HP0
   create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:uart_rtl:1.0 UART_0_0
 
   # Create pins
   create_bd_pin -dir O -from 0 -to 0 Dout
+  create_bd_pin -dir I ENET0_GMII_COL
+  create_bd_pin -dir I ENET0_GMII_CRS
+  create_bd_pin -dir I -from 7 -to 0 ENET0_GMII_RXD
+  create_bd_pin -dir I -type clk ENET0_GMII_RX_CLK
+  create_bd_pin -dir I ENET0_GMII_RX_DV
+  create_bd_pin -dir I ENET0_GMII_RX_ER
+  create_bd_pin -dir O -from 7 -to 0 ENET0_GMII_TXD
+  create_bd_pin -dir I -type clk ENET0_GMII_TX_CLK
+  create_bd_pin -dir O -from 0 -to 0 ENET0_GMII_TX_EN
+  create_bd_pin -dir O -from 0 -to 0 ENET0_GMII_TX_ER
   create_bd_pin -dir O -type clk FCLK_CLK0
   create_bd_pin -dir O -type clk FCLK_CLK1
+  create_bd_pin -dir O -type clk FCLK_CLK2
+  create_bd_pin -dir O -type rst FCLK_RESET0_N
   create_bd_pin -dir I -from 0 -to 0 -type intr IRQ_F2P
   create_bd_pin -dir O -from 0 -to 0 Res
   create_bd_pin -dir O -from 0 -to 0 -type rst S00_ARESETN
@@ -407,11 +540,11 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_ACT_CAN1_PERIPHERAL_FREQMHZ {23.8095} \
    CONFIG.PCW_ACT_CAN_PERIPHERAL_FREQMHZ {10.000000} \
    CONFIG.PCW_ACT_DCI_PERIPHERAL_FREQMHZ {10.158730} \
-   CONFIG.PCW_ACT_ENET0_PERIPHERAL_FREQMHZ {10.000000} \
+   CONFIG.PCW_ACT_ENET0_PERIPHERAL_FREQMHZ {125.000000} \
    CONFIG.PCW_ACT_ENET1_PERIPHERAL_FREQMHZ {10.000000} \
    CONFIG.PCW_ACT_FPGA0_PERIPHERAL_FREQMHZ {100.000000} \
    CONFIG.PCW_ACT_FPGA1_PERIPHERAL_FREQMHZ {50.000000} \
-   CONFIG.PCW_ACT_FPGA2_PERIPHERAL_FREQMHZ {10.000000} \
+   CONFIG.PCW_ACT_FPGA2_PERIPHERAL_FREQMHZ {200.000000} \
    CONFIG.PCW_ACT_FPGA3_PERIPHERAL_FREQMHZ {10.000000} \
    CONFIG.PCW_ACT_I2C_PERIPHERAL_FREQMHZ {50} \
    CONFIG.PCW_ACT_PCAP_PERIPHERAL_FREQMHZ {200.000000} \
@@ -453,7 +586,7 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_CAN_PERIPHERAL_VALID {0} \
    CONFIG.PCW_CLK0_FREQ {100000000} \
    CONFIG.PCW_CLK1_FREQ {50000000} \
-   CONFIG.PCW_CLK2_FREQ {10000000} \
+   CONFIG.PCW_CLK2_FREQ {200000000} \
    CONFIG.PCW_CLK3_FREQ {10000000} \
    CONFIG.PCW_CORE0_FIQ_INTR {0} \
    CONFIG.PCW_CORE0_IRQ_INTR {0} \
@@ -486,12 +619,14 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_DQS_WIDTH {4} \
    CONFIG.PCW_DQ_WIDTH {32} \
    CONFIG.PCW_ENET0_BASEADDR {0xE000B000} \
-   CONFIG.PCW_ENET0_GRP_MDIO_ENABLE {0} \
+   CONFIG.PCW_ENET0_ENET0_IO {EMIO} \
+   CONFIG.PCW_ENET0_GRP_MDIO_ENABLE {1} \
+   CONFIG.PCW_ENET0_GRP_MDIO_IO {EMIO} \
    CONFIG.PCW_ENET0_HIGHADDR {0xE000BFFF} \
-   CONFIG.PCW_ENET0_PERIPHERAL_CLKSRC {IO PLL} \
+   CONFIG.PCW_ENET0_PERIPHERAL_CLKSRC {External} \
    CONFIG.PCW_ENET0_PERIPHERAL_DIVISOR0 {1} \
    CONFIG.PCW_ENET0_PERIPHERAL_DIVISOR1 {1} \
-   CONFIG.PCW_ENET0_PERIPHERAL_ENABLE {0} \
+   CONFIG.PCW_ENET0_PERIPHERAL_ENABLE {1} \
    CONFIG.PCW_ENET0_PERIPHERAL_FREQMHZ {1000 Mbps} \
    CONFIG.PCW_ENET0_RESET_ENABLE {0} \
    CONFIG.PCW_ENET1_BASEADDR {0xE000C000} \
@@ -510,7 +645,7 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_EN_CAN1 {0} \
    CONFIG.PCW_EN_CLK0_PORT {1} \
    CONFIG.PCW_EN_CLK1_PORT {1} \
-   CONFIG.PCW_EN_CLK2_PORT {0} \
+   CONFIG.PCW_EN_CLK2_PORT {1} \
    CONFIG.PCW_EN_CLK3_PORT {0} \
    CONFIG.PCW_EN_CLKTRIG0_PORT {0} \
    CONFIG.PCW_EN_CLKTRIG1_PORT {0} \
@@ -521,7 +656,7 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_EN_EMIO_CAN1 {0} \
    CONFIG.PCW_EN_EMIO_CD_SDIO0 {0} \
    CONFIG.PCW_EN_EMIO_CD_SDIO1 {0} \
-   CONFIG.PCW_EN_EMIO_ENET0 {0} \
+   CONFIG.PCW_EN_EMIO_ENET0 {1} \
    CONFIG.PCW_EN_EMIO_ENET1 {0} \
    CONFIG.PCW_EN_EMIO_GPIO {1} \
    CONFIG.PCW_EN_EMIO_I2C0 {0} \
@@ -542,7 +677,7 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_EN_EMIO_WDT {0} \
    CONFIG.PCW_EN_EMIO_WP_SDIO0 {0} \
    CONFIG.PCW_EN_EMIO_WP_SDIO1 {0} \
-   CONFIG.PCW_EN_ENET0 {0} \
+   CONFIG.PCW_EN_ENET0 {1} \
    CONFIG.PCW_EN_ENET1 {0} \
    CONFIG.PCW_EN_GPIO {0} \
    CONFIG.PCW_EN_I2C0 {0} \
@@ -577,8 +712,8 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_FCLK1_PERIPHERAL_DIVISOR0 {8} \
    CONFIG.PCW_FCLK1_PERIPHERAL_DIVISOR1 {4} \
    CONFIG.PCW_FCLK2_PERIPHERAL_CLKSRC {IO PLL} \
-   CONFIG.PCW_FCLK2_PERIPHERAL_DIVISOR0 {1} \
-   CONFIG.PCW_FCLK2_PERIPHERAL_DIVISOR1 {1} \
+   CONFIG.PCW_FCLK2_PERIPHERAL_DIVISOR0 {4} \
+   CONFIG.PCW_FCLK2_PERIPHERAL_DIVISOR1 {2} \
    CONFIG.PCW_FCLK3_PERIPHERAL_CLKSRC {IO PLL} \
    CONFIG.PCW_FCLK3_PERIPHERAL_DIVISOR0 {1} \
    CONFIG.PCW_FCLK3_PERIPHERAL_DIVISOR1 {1} \
@@ -588,11 +723,11 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_FCLK_CLK3_BUF {FALSE} \
    CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {100} \
    CONFIG.PCW_FPGA1_PERIPHERAL_FREQMHZ {50} \
-   CONFIG.PCW_FPGA2_PERIPHERAL_FREQMHZ {50} \
+   CONFIG.PCW_FPGA2_PERIPHERAL_FREQMHZ {200} \
    CONFIG.PCW_FPGA3_PERIPHERAL_FREQMHZ {50} \
    CONFIG.PCW_FPGA_FCLK0_ENABLE {1} \
    CONFIG.PCW_FPGA_FCLK1_ENABLE {1} \
-   CONFIG.PCW_FPGA_FCLK2_ENABLE {0} \
+   CONFIG.PCW_FPGA_FCLK2_ENABLE {1} \
    CONFIG.PCW_FPGA_FCLK3_ENABLE {0} \
    CONFIG.PCW_FTM_CTI_IN0 {<Select>} \
    CONFIG.PCW_FTM_CTI_IN1 {<Select>} \
@@ -655,14 +790,14 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_MIO_47_IOTYPE {<Select>} \
    CONFIG.PCW_MIO_47_PULLUP {<Select>} \
    CONFIG.PCW_MIO_47_SLEW {<Select>} \
-   CONFIG.PCW_MIO_48_DIRECTION {out} \
+   CONFIG.PCW_MIO_48_DIRECTION {<Select>} \
    CONFIG.PCW_MIO_48_IOTYPE {<Select>} \
-   CONFIG.PCW_MIO_48_PULLUP {enabled} \
-   CONFIG.PCW_MIO_48_SLEW {slow} \
-   CONFIG.PCW_MIO_49_DIRECTION {in} \
+   CONFIG.PCW_MIO_48_PULLUP {<Select>} \
+   CONFIG.PCW_MIO_48_SLEW {<Select>} \
+   CONFIG.PCW_MIO_49_DIRECTION {<Select>} \
    CONFIG.PCW_MIO_49_IOTYPE {<Select>} \
-   CONFIG.PCW_MIO_49_PULLUP {enabled} \
-   CONFIG.PCW_MIO_49_SLEW {slow} \
+   CONFIG.PCW_MIO_49_PULLUP {<Select>} \
+   CONFIG.PCW_MIO_49_SLEW {<Select>} \
    CONFIG.PCW_MIO_4_DIRECTION {inout} \
    CONFIG.PCW_MIO_4_IOTYPE {LVCMOS 3.3V} \
    CONFIG.PCW_MIO_4_PULLUP {disabled} \
@@ -1023,6 +1158,7 @@ proc create_hier_cell_Controller { parentCell nameHier } {
    CONFIG.PCW_WDT_PERIPHERAL_DIVISOR0 {1} \
    CONFIG.PCW_WDT_PERIPHERAL_ENABLE {0} \
    CONFIG.PCW_WDT_PERIPHERAL_FREQMHZ {133.333333} \
+   CONFIG.preset {None} \
  ] $processing_system7_0
 
   # Create instance: ps7_0_axi_periph, and set properties
@@ -1057,21 +1193,33 @@ proc create_hier_cell_Controller { parentCell nameHier } {
   connect_bd_intf_net -intf_net axi_smc_M00_AXI [get_bd_intf_pins S_AXI_HP0] [get_bd_intf_pins processing_system7_0/S_AXI_HP0]
   connect_bd_intf_net -intf_net processing_system7_0_DDR [get_bd_intf_pins DDR] [get_bd_intf_pins processing_system7_0/DDR]
   connect_bd_intf_net -intf_net processing_system7_0_FIXED_IO [get_bd_intf_pins FIXED_IO] [get_bd_intf_pins processing_system7_0/FIXED_IO]
+  connect_bd_intf_net -intf_net processing_system7_0_MDIO_ETHERNET_0 [get_bd_intf_pins MDIO_ETHERNET_0] [get_bd_intf_pins processing_system7_0/MDIO_ETHERNET_0]
   connect_bd_intf_net -intf_net processing_system7_0_M_AXI_GP0 [get_bd_intf_pins processing_system7_0/M_AXI_GP0] [get_bd_intf_pins ps7_0_axi_periph/S00_AXI]
   connect_bd_intf_net -intf_net processing_system7_0_UART_0 [get_bd_intf_pins UART_0_0] [get_bd_intf_pins processing_system7_0/UART_0]
   connect_bd_intf_net -intf_net ps7_0_axi_periph_M00_AXI [get_bd_intf_pins M00_AXI] [get_bd_intf_pins ps7_0_axi_periph/M00_AXI]
   connect_bd_intf_net -intf_net ps7_0_axi_periph_M01_AXI [get_bd_intf_pins M01_AXI] [get_bd_intf_pins ps7_0_axi_periph/M01_AXI]
 
   # Create port connections
+  connect_bd_net -net ENET0_GMII_COL_1 [get_bd_pins ENET0_GMII_COL] [get_bd_pins processing_system7_0/ENET0_GMII_COL]
+  connect_bd_net -net ENET0_GMII_CRS_1 [get_bd_pins ENET0_GMII_CRS] [get_bd_pins processing_system7_0/ENET0_GMII_CRS]
+  connect_bd_net -net ENET0_GMII_RXD_1 [get_bd_pins ENET0_GMII_RXD] [get_bd_pins processing_system7_0/ENET0_GMII_RXD]
+  connect_bd_net -net ENET0_GMII_RX_CLK_1 [get_bd_pins ENET0_GMII_RX_CLK] [get_bd_pins processing_system7_0/ENET0_GMII_RX_CLK]
+  connect_bd_net -net ENET0_GMII_RX_DV_1 [get_bd_pins ENET0_GMII_RX_DV] [get_bd_pins processing_system7_0/ENET0_GMII_RX_DV]
+  connect_bd_net -net ENET0_GMII_RX_ER_1 [get_bd_pins ENET0_GMII_RX_ER] [get_bd_pins processing_system7_0/ENET0_GMII_RX_ER]
+  connect_bd_net -net ENET0_GMII_TX_CLK_1 [get_bd_pins ENET0_GMII_TX_CLK] [get_bd_pins processing_system7_0/ENET0_GMII_TX_CLK]
   connect_bd_net -net axi_dma_0_s2mm_introut [get_bd_pins IRQ_F2P] [get_bd_pins processing_system7_0/IRQ_F2P]
   connect_bd_net -net clk_wiz_0_clk_out1 [get_bd_pins adc_clk] [get_bd_pins trigger_unit_0/clk]
   connect_bd_net -net din_0_1 [get_bd_pins din_0] [get_bd_pins ila_0/probe3] [get_bd_pins trigger_unit_0/adc]
   connect_bd_net -net gpio0_Dout [get_bd_pins gpio0/Dout] [get_bd_pins ila_0/probe1] [get_bd_pins trigger_unit_0/sample_in]
   connect_bd_net -net gpio1_Dout [get_bd_pins Dout] [get_bd_pins gpio1/Dout]
   connect_bd_net -net hardtrigger_0_1 [get_bd_pins hardtrigger_0] [get_bd_pins ila_0/probe2] [get_bd_pins trigger_unit_0/hardtrigger] [get_bd_pins util_vector_logic_2/Op2]
+  connect_bd_net -net processing_system7_0_ENET0_GMII_TXD [get_bd_pins ENET0_GMII_TXD] [get_bd_pins processing_system7_0/ENET0_GMII_TXD]
+  connect_bd_net -net processing_system7_0_ENET0_GMII_TX_EN [get_bd_pins ENET0_GMII_TX_EN] [get_bd_pins processing_system7_0/ENET0_GMII_TX_EN]
+  connect_bd_net -net processing_system7_0_ENET0_GMII_TX_ER [get_bd_pins ENET0_GMII_TX_ER] [get_bd_pins processing_system7_0/ENET0_GMII_TX_ER]
   connect_bd_net -net processing_system7_0_FCLK_CLK0 [get_bd_pins FCLK_CLK0] [get_bd_pins ila_0/clk] [get_bd_pins processing_system7_0/FCLK_CLK0] [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] [get_bd_pins processing_system7_0/S_AXI_HP0_ACLK] [get_bd_pins ps7_0_axi_periph/ACLK] [get_bd_pins ps7_0_axi_periph/M00_ACLK] [get_bd_pins ps7_0_axi_periph/M01_ACLK] [get_bd_pins ps7_0_axi_periph/S00_ACLK] [get_bd_pins rst_ps7_0_100M/slowest_sync_clk]
   connect_bd_net -net processing_system7_0_FCLK_CLK1 [get_bd_pins FCLK_CLK1] [get_bd_pins processing_system7_0/FCLK_CLK1]
-  connect_bd_net -net processing_system7_0_FCLK_RESET0_N [get_bd_pins processing_system7_0/FCLK_RESET0_N] [get_bd_pins rst_ps7_0_100M/ext_reset_in]
+  connect_bd_net -net processing_system7_0_FCLK_CLK2 [get_bd_pins FCLK_CLK2] [get_bd_pins processing_system7_0/FCLK_CLK2]
+  connect_bd_net -net processing_system7_0_FCLK_RESET0_N [get_bd_pins FCLK_RESET0_N] [get_bd_pins processing_system7_0/FCLK_RESET0_N] [get_bd_pins rst_ps7_0_100M/ext_reset_in]
   connect_bd_net -net processing_system7_0_GPIO_O [get_bd_pins gpio0/Din] [get_bd_pins gpio1/Din] [get_bd_pins processing_system7_0/GPIO_O]
   connect_bd_net -net rst_ps7_0_100M_peripheral_aresetn [get_bd_pins S00_ARESETN] [get_bd_pins ps7_0_axi_periph/ARESETN] [get_bd_pins ps7_0_axi_periph/M00_ARESETN] [get_bd_pins ps7_0_axi_periph/M01_ARESETN] [get_bd_pins ps7_0_axi_periph/S00_ARESETN] [get_bd_pins rst_ps7_0_100M/peripheral_aresetn]
   connect_bd_net -net rst_ps7_0_100M_peripheral_reset [get_bd_pins rst_ps7_0_100M/peripheral_reset] [get_bd_pins trigger_unit_0/reset]
@@ -1200,6 +1348,16 @@ proc create_root_design { parentCell } {
   set UART_0_0 [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:uart_rtl:1.0 UART_0_0 ]
 
   # Create ports
+  set MDIO_PHY_0_mdc [ create_bd_port -dir O MDIO_PHY_0_mdc ]
+  set MDIO_PHY_0_mdio_i [ create_bd_port -dir I MDIO_PHY_0_mdio_i ]
+  set MDIO_PHY_0_mdio_o [ create_bd_port -dir O MDIO_PHY_0_mdio_o ]
+  set MDIO_PHY_0_mdio_t [ create_bd_port -dir O MDIO_PHY_0_mdio_t ]
+  set RGMII_0_rd [ create_bd_port -dir I -from 3 -to 0 RGMII_0_rd ]
+  set RGMII_0_rx_ctl [ create_bd_port -dir I RGMII_0_rx_ctl ]
+  set RGMII_0_rxc [ create_bd_port -dir I RGMII_0_rxc ]
+  set RGMII_0_td [ create_bd_port -dir O -from 3 -to 0 RGMII_0_td ]
+  set RGMII_0_tx_ctl [ create_bd_port -dir O RGMII_0_tx_ctl ]
+  set RGMII_0_txc [ create_bd_port -dir O RGMII_0_txc ]
   set adc_clk [ create_bd_port -dir O -from 0 -to 0 adc_clk ]
   set din_0 [ create_bd_port -dir I -from 15 -to 0 din_0 ]
   set hardtrigger_0 [ create_bd_port -dir I hardtrigger_0 ]
@@ -1216,7 +1374,11 @@ proc create_root_design { parentCell } {
   # Create instance: Input_FIFO
   create_hier_cell_Input_FIFO [current_bd_instance .] Input_FIFO
 
+  # Create instance: eth
+  create_hier_cell_eth [current_bd_instance .] eth
+
   # Create interface connections
+  connect_bd_intf_net -intf_net MDIO_GEM_1 [get_bd_intf_pins Controller/MDIO_ETHERNET_0] [get_bd_intf_pins eth/MDIO_GEM]
   connect_bd_intf_net -intf_net axi_smc_M00_AXI [get_bd_intf_pins Controller/S_AXI_HP0] [get_bd_intf_pins DMA/M00_AXI]
   connect_bd_intf_net -intf_net processing_system7_0_DDR [get_bd_intf_ports DDR] [get_bd_intf_pins Controller/DDR]
   connect_bd_intf_net -intf_net processing_system7_0_FIXED_IO [get_bd_intf_ports FIXED_IO] [get_bd_intf_pins Controller/FIXED_IO]
@@ -1225,17 +1387,39 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net -intf_net ps7_0_axi_periph_M01_AXI [get_bd_intf_pins Clock_Module/s_axi_lite] [get_bd_intf_pins Controller/M01_AXI]
 
   # Create port connections
-  connect_bd_net -net Net1 [get_bd_pins DMA/s_axis_s2mm_tvalid] [get_bd_pins Input_FIFO/Op2]
+  connect_bd_net -net Controller_ENET0_GMII_TXD [get_bd_pins Controller/ENET0_GMII_TXD] [get_bd_pins eth/gmii_txd]
+  connect_bd_net -net Controller_ENET0_GMII_TX_EN [get_bd_pins Controller/ENET0_GMII_TX_EN] [get_bd_pins eth/gmii_tx_en]
+  connect_bd_net -net Controller_ENET0_GMII_TX_ER [get_bd_pins Controller/ENET0_GMII_TX_ER] [get_bd_pins eth/gmii_tx_er]
+  connect_bd_net -net Controller_FCLK_CLK2 [get_bd_pins Controller/FCLK_CLK2] [get_bd_pins eth/clkin]
+  connect_bd_net -net Controller_FCLK_RESET0_N [get_bd_pins Controller/FCLK_RESET0_N] [get_bd_pins eth/ext_reset_in]
+  connect_bd_net -net DMA_s_axis_s2mm_tready [get_bd_pins DMA/s_axis_s2mm_tready] [get_bd_pins Input_FIFO/tready]
+  connect_bd_net -net MDIO_PHY_0_mdio_i_1 [get_bd_ports MDIO_PHY_0_mdio_i] [get_bd_pins eth/MDIO_PHY_0_mdio_i]
+  connect_bd_net -net RGMII_0_rd_1 [get_bd_ports RGMII_0_rd] [get_bd_pins eth/RGMII_0_rd]
+  connect_bd_net -net RGMII_0_rx_ctl_1 [get_bd_ports RGMII_0_rx_ctl] [get_bd_pins eth/RGMII_0_rx_ctl]
+  connect_bd_net -net RGMII_0_rxc_1 [get_bd_ports RGMII_0_rxc] [get_bd_pins eth/RGMII_0_rxc]
   connect_bd_net -net axi_dma_0_s2mm_introut [get_bd_pins Controller/IRQ_F2P] [get_bd_pins DMA/s2mm_introut]
-  connect_bd_net -net axi_dma_0_s_axis_s2mm_tready1 [get_bd_pins DMA/s_axis_s2mm_tready] [get_bd_pins Input_FIFO/Op1]
   connect_bd_net -net clk_wiz_0_clk_out1 [get_bd_ports adc_clk] [get_bd_pins Clock_Module/adc_clk] [get_bd_pins Controller/adc_clk] [get_bd_pins Input_FIFO/adc_clk]
   connect_bd_net -net din_0_1 [get_bd_ports din_0] [get_bd_pins Controller/din_0] [get_bd_pins Input_FIFO/din_0]
+  connect_bd_net -net eth_MDIO_PHY_0_mdc [get_bd_ports MDIO_PHY_0_mdc] [get_bd_pins eth/MDIO_PHY_0_mdc]
+  connect_bd_net -net eth_MDIO_PHY_0_mdio_o [get_bd_ports MDIO_PHY_0_mdio_o] [get_bd_pins eth/MDIO_PHY_0_mdio_o]
+  connect_bd_net -net eth_MDIO_PHY_0_mdio_t [get_bd_ports MDIO_PHY_0_mdio_t] [get_bd_pins eth/MDIO_PHY_0_mdio_t]
+  connect_bd_net -net eth_RGMII_0_td [get_bd_ports RGMII_0_td] [get_bd_pins eth/RGMII_0_td]
+  connect_bd_net -net eth_RGMII_0_tx_ctl [get_bd_ports RGMII_0_tx_ctl] [get_bd_pins eth/RGMII_0_tx_ctl]
+  connect_bd_net -net eth_RGMII_0_txc [get_bd_ports RGMII_0_txc] [get_bd_pins eth/RGMII_0_txc]
+  connect_bd_net -net eth_gmii_col [get_bd_pins Controller/ENET0_GMII_COL] [get_bd_pins eth/gmii_col]
+  connect_bd_net -net eth_gmii_crs [get_bd_pins Controller/ENET0_GMII_CRS] [get_bd_pins eth/gmii_crs]
+  connect_bd_net -net eth_gmii_rx_clk [get_bd_pins Controller/ENET0_GMII_RX_CLK] [get_bd_pins eth/gmii_rx_clk]
+  connect_bd_net -net eth_gmii_rx_dv [get_bd_pins Controller/ENET0_GMII_RX_DV] [get_bd_pins eth/gmii_rx_dv]
+  connect_bd_net -net eth_gmii_rx_er [get_bd_pins Controller/ENET0_GMII_RX_ER] [get_bd_pins eth/gmii_rx_er]
+  connect_bd_net -net eth_gmii_rxd [get_bd_pins Controller/ENET0_GMII_RXD] [get_bd_pins eth/gmii_rxd]
+  connect_bd_net -net eth_gmii_tx_clk [get_bd_pins Controller/ENET0_GMII_TX_CLK] [get_bd_pins eth/gmii_tx_clk]
   connect_bd_net -net fifo_generator_0_dout [get_bd_pins DMA/s_axis_s2mm_tdata] [get_bd_pins Input_FIFO/dout]
   connect_bd_net -net gpio1_Dout [get_bd_pins Controller/Dout] [get_bd_pins Input_FIFO/rst]
   connect_bd_net -net hardtrigger_0_1 [get_bd_ports hardtrigger_0] [get_bd_pins Controller/hardtrigger_0]
   connect_bd_net -net processing_system7_0_FCLK_CLK0 [get_bd_pins Clock_Module/s_axi_aclk] [get_bd_pins Controller/FCLK_CLK0] [get_bd_pins DMA/m_axi_s2mm_aclk] [get_bd_pins Input_FIFO/rd_clk]
   connect_bd_net -net processing_system7_0_FCLK_CLK1 [get_bd_pins Clock_Module/BUFG_I] [get_bd_pins Controller/FCLK_CLK1]
   connect_bd_net -net rst_ps7_0_100M_peripheral_aresetn [get_bd_pins Clock_Module/s_axi_aresetn] [get_bd_pins Controller/S00_ARESETN] [get_bd_pins DMA/aresetn]
+  connect_bd_net -net s_axis_s2mm_tvalid_1 [get_bd_pins DMA/s_axis_s2mm_tvalid] [get_bd_pins Input_FIFO/tvalid]
   connect_bd_net -net util_vector_logic_2_Res1 [get_bd_pins Controller/Res] [get_bd_pins Input_FIFO/wr_en]
 
   # Create address segments
